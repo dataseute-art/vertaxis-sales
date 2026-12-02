@@ -545,6 +545,19 @@
       .grid-2, .pin-grid { grid-template-columns: 1fr; }
       .funnel-row { grid-template-columns: 1fr 105px; }
     }
+    /* Always keep PDF Import modal scrollable with sticky Submit button */
+#quoteImportModal > div {
+  max-height: 92vh !important;
+  overflow-y: auto !important;
+}
+#quoteImportModal form > div:last-child {
+  position: sticky !important;
+  bottom: 0 !important;
+  background: #ffffff !important;
+  padding: 12px 0 4px !important;
+  border-top: 1px solid #e2e8f0 !important;
+  z-index: 10 !important;
+}
   </style>
 </head>
 <body>
