@@ -515,6 +515,59 @@
     .progress-bar { height: 100%; width: 0%; background: var(--primary); transition: width 0.2s; }
     .wa-thumb { max-height: 110px; max-width: 100%; border-radius: 8px; border: 1px solid var(--border); margin-top: 8px; }
 
+    /* Sticky Submit Button Fix for PDF Import Modal */
+    #quoteImportModal > div {
+      max-height: 92vh !important;
+      overflow-y: auto !important;
+    }
+    #quoteImportModal form > .modal-foot {
+      position: sticky !important;
+      bottom: 0 !important;
+      background: #ffffff !important;
+      border-top: 1px solid #e2e8f0 !important;
+      padding: 12px 18px !important;
+      z-index: 10 !important;
+    }
+
+    /* Partner Directory Sub-tabs, Status Pills & Pagination */
+    .subtabs {
+      display: inline-flex; gap: 6px; background: #E2E8F0; padding: 4px;
+      border-radius: 10px; margin-bottom: 16px;
+    }
+    .subtab-btn {
+      border: none; background: transparent; color: #475569;
+      padding: 7px 14px; border-radius: 8px; font-family: inherit;
+      font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s;
+    }
+    .subtab-btn.active {
+      background: #FFFFFF; color: #0F172A; box-shadow: var(--shadow-sm);
+    }
+    .partner-links { display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; vertical-align: middle; }
+    .icon-link {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 22px; height: 22px; border-radius: 6px; background: #F1F5F9;
+      text-decoration: none; font-size: 12px; border: 1px solid #E2E8F0;
+    }
+    .icon-link:hover { background: #DBEAFE; border-color: #93C5FD; }
+    .st-select {
+      height: 30px; padding: 0 8px; border-radius: 99px; font-family: inherit;
+      font-size: 11.5px; font-weight: 700; cursor: pointer; border: 1px solid transparent;
+    }
+    .st-green { background: #DCFCE7; color: #166534; border-color: #86EFAC; }
+    .st-amber { background: #FEF3C7; color: #92400E; border-color: #FCD34D; }
+    .st-red   { background: #FEE2E2; color: #991B1B; border-color: #FCA5A5; }
+    .st-gray  { background: #F1F5F9; color: #475569; border-color: #CBD5E1; }
+    .pager-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px; background: #F8FAFC; border-top: 1px solid var(--border);
+      font-size: 12.5px; color: var(--text-muted);
+    }
+    .excel-tab-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 10px; border-bottom: 1px solid #E2E8F0; font-size: 12.5px;
+    }
+    .excel-tab-row:last-child { border-bottom: none; }
+
     /* Toast */
     .toast {
       position: fixed; bottom: 22px; right: 22px; z-index: 120;
@@ -545,19 +598,6 @@
       .grid-2, .pin-grid { grid-template-columns: 1fr; }
       .funnel-row { grid-template-columns: 1fr 105px; }
     }
-    /* Always keep PDF Import modal scrollable with sticky Submit button */
-#quoteImportModal > div {
-  max-height: 92vh !important;
-  overflow-y: auto !important;
-}
-#quoteImportModal form > div:last-child {
-  position: sticky !important;
-  bottom: 0 !important;
-  background: #ffffff !important;
-  padding: 12px 0 4px !important;
-  border-top: 1px solid #e2e8f0 !important;
-  z-index: 10 !important;
-}
   </style>
 </head>
 <body>
@@ -649,6 +689,14 @@
             Leads Pool
           </span>
           <span id="navLpBadge" class="nav-badge badge-blue hidden">0</span>
+        </button>
+
+        <button type="button" class="nav-btn admin-only" data-tab="partners" onclick="switchTab('partners')">
+          <span class="nav-left">
+            <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            Partner Directory
+          </span>
+          <span id="navPartnerBadge" class="nav-badge badge-blue hidden">0</span>
         </button>
       </nav>
 
@@ -1088,6 +1136,141 @@
           </div>
         </section>
 
+        <!-- 8. PARTNER DIRECTORY (Admin Only) -->
+        <section id="view-partners" class="view-sec hidden admin-only">
+          <div class="kpi-grid">
+            <div class="kpi-card kpi-blue">
+              <div class="kpi-icon">🏢</div>
+              <div>
+                <div class="kpi-label">Total Partners</div>
+                <div id="pdKpiTotal" class="kpi-val">0</div>
+                <div class="kpi-sub">All imported &amp; manual</div>
+              </div>
+            </div>
+            <div class="kpi-card kpi-emerald">
+              <div class="kpi-icon">🟢</div>
+              <div>
+                <div class="kpi-label">Active / In Discussion</div>
+                <div id="pdKpiActive" class="kpi-val">0</div>
+                <div class="kpi-sub">Meeting / Discussion</div>
+              </div>
+            </div>
+            <div class="kpi-card kpi-amber">
+              <div class="kpi-icon">🟡</div>
+              <div>
+                <div class="kpi-label">Contacted / Follow-up</div>
+                <div id="pdKpiContacted" class="kpi-val">0</div>
+                <div class="kpi-sub">Email / Call / Follow-up</div>
+              </div>
+            </div>
+            <div class="kpi-card kpi-green">
+              <div class="kpi-icon">🤝</div>
+              <div>
+                <div class="kpi-label">Partner Meetings</div>
+                <div id="pdKpiMeetings" class="kpi-val">0</div>
+                <div class="kpi-sub">Completed &amp; Pipeline</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+            <div class="subtabs">
+              <button type="button" id="subtabPartnersBtn" class="subtab-btn active" onclick="switchPartnerSubTab('partners')">Partners</button>
+              <button type="button" id="subtabMeetingsBtn" class="subtab-btn" onclick="switchPartnerSubTab('meetings')">Partner Meetings</button>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+              <button type="button" class="btn btn-green" onclick="triggerExcelUpload()">📥 Import Excel (.xlsx)</button>
+              <input id="excelFileInput" type="file" accept=".xlsx,.xls" class="hidden" onchange="handleExcelFile(event)" />
+              <button type="button" id="pdAddPartnerBtn" class="btn btn-primary" onclick="openPartnerModal()">+ Add Partner</button>
+              <button type="button" id="pdAddMeetingBtn" class="btn btn-primary hidden" onclick="openMeetingModal()">+ Add Meeting</button>
+            </div>
+          </div>
+
+          <!-- Sub-tab A: Partners -->
+          <div id="pdSubPartners">
+            <div class="toolbar">
+              <input id="pdSearch" type="text" class="input" style="width:260px;" placeholder="Search company, contact, phone, notes..." oninput="partnerPage=1;renderPartners()" />
+              <div class="toolbar-right">
+                <select id="pdCatFilter" class="select" style="width:185px;" onchange="partnerPage=1;renderPartners()">
+                  <option value="All">All Categories / Tabs</option>
+                </select>
+                <select id="pdCityFilter" class="select" style="width:145px;" onchange="partnerPage=1;renderPartners()">
+                  <option value="All">All Cities</option>
+                </select>
+                <select id="pdStatusFilter" class="select" style="width:175px;" onchange="partnerPage=1;renderPartners()">
+                  <option value="All">All Statuses</option>
+                  <option value="Meeting / Visit Awaiting">Meeting / Visit Awaiting</option>
+                  <option value="In Discussion">In Discussion</option>
+                  <option value="Email Sent">Email Sent</option>
+                  <option value="Conversation Done">Conversation Done</option>
+                  <option value="Contact Not Reachable">Contact Not Reachable</option>
+                  <option value="Follow-up">Follow-up</option>
+                  <option value="No Response">No Response</option>
+                  <option value="No Requirements">No Requirements</option>
+                  <option value="Not Relevant">Not Relevant</option>
+                  <option value="New / Not Contacted">New / Not Contacted</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="table-wrap">
+                <table class="tbl">
+                  <thead>
+                    <tr>
+                      <th>Sr. No.</th>
+                      <th>Company</th>
+                      <th>City &amp; Category</th>
+                      <th>Contact Person</th>
+                      <th>Phone / Email</th>
+                      <th>Outreach Status</th>
+                      <th class="r">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="partnersTbody"></tbody>
+                </table>
+              </div>
+              <div id="partnersPager" class="pager-bar hidden">
+                <span id="partnersPagerInfo"></span>
+                <div style="display:flex;gap:8px;">
+                  <button type="button" id="pdPrevBtn" class="btn btn-sm btn-secondary" onclick="changePartnerPage(-1)">← Prev</button>
+                  <button type="button" id="pdNextBtn" class="btn btn-sm btn-secondary" onclick="changePartnerPage(1)">Next →</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-tab B: Partner Meetings -->
+          <div id="pdSubMeetings" class="hidden">
+            <div class="toolbar">
+              <input id="pmSearch" type="text" class="input" style="width:260px;" placeholder="Search person, company, notes..." oninput="renderPartnerMeetings()" />
+              <select id="pmTypeFilter" class="select" style="width:165px;" onchange="renderPartnerMeetings()">
+                <option value="All">All Meetings</option>
+                <option value="Completed">Completed</option>
+                <option value="Pipeline">Pipeline</option>
+              </select>
+            </div>
+            <div class="panel">
+              <div class="table-wrap">
+                <table class="tbl">
+                  <thead>
+                    <tr>
+                      <th>Sr. No.</th>
+                      <th>Type</th>
+                      <th>Date</th>
+                      <th>Person</th>
+                      <th>Company</th>
+                      <th>Notes</th>
+                      <th class="r">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="partnerMeetingsTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
       </main>
     </div>
   </div>
@@ -1472,6 +1655,160 @@
     </div>
   </div>
 
+  <!-- 8. Add / Edit Partner Modal -->
+  <div id="partnerModal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span id="partnerModalTitle">Add Partner</span>
+        <button type="button" class="modal-close" onclick="closeModal('partnerModal')">×</button>
+      </div>
+      <form id="partnerForm" onsubmit="savePartner(event)">
+        <div class="modal-body">
+          <input id="pdEditId" type="hidden" />
+          <div>
+            <label class="lbl">Company Name *</label>
+            <input id="pdCompany" required class="input" placeholder="e.g., Monarch Technologies Pune Pvt Ltd" />
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="lbl">City</label>
+              <input id="pdCity" class="input" placeholder="e.g., Pune" />
+            </div>
+            <div>
+              <label class="lbl">Category / Tab</label>
+              <input id="pdCategory" class="input" placeholder="e.g., Pune IT-SI and AV" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="lbl">Contact Person</label>
+              <input id="pdContact" class="input" placeholder="e.g., Shrinivas Borlepwar" />
+            </div>
+            <div>
+              <label class="lbl">Business Type</label>
+              <input id="pdBizType" class="input" placeholder="e.g., AV Integrator" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="lbl">Phone Number(s)</label>
+              <input id="pdPhone" class="input" placeholder="e.g., 9325855248" />
+            </div>
+            <div>
+              <label class="lbl">Email</label>
+              <input id="pdEmail" type="email" class="input" placeholder="e.g., sales@company.com" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="lbl">Website URL</label>
+              <input id="pdWebsite" class="input" placeholder="https://..." />
+            </div>
+            <div>
+              <label class="lbl">LinkedIn URL</label>
+              <input id="pdLinkedin" class="input" placeholder="https://linkedin.com/in/..." />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="lbl">Outreach Status</label>
+              <select id="pdStatus" class="select">
+                <option value="New / Not Contacted">New / Not Contacted</option>
+                <option value="Meeting / Visit Awaiting">Meeting / Visit Awaiting</option>
+                <option value="In Discussion">In Discussion</option>
+                <option value="Email Sent">Email Sent</option>
+                <option value="Conversation Done">Conversation Done</option>
+                <option value="Contact Not Reachable">Contact Not Reachable</option>
+                <option value="Follow-up">Follow-up</option>
+                <option value="No Response">No Response</option>
+                <option value="No Requirements">No Requirements</option>
+                <option value="Not Relevant">Not Relevant</option>
+              </select>
+            </div>
+            <div>
+              <label class="lbl">Notes</label>
+              <input id="pdNotes" class="input" placeholder="e.g., Supplies / remarks" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('partnerModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Partner</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 9. Add / Edit Partner Meeting Modal -->
+  <div id="meetingModal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span id="meetingModalTitle">Add Partner Meeting</span>
+        <button type="button" class="modal-close" onclick="closeModal('meetingModal')">×</button>
+      </div>
+      <form id="meetingForm" onsubmit="savePartnerMeeting(event)">
+        <div class="modal-body">
+          <input id="pmEditId" type="hidden" />
+          <div class="grid-2">
+            <div>
+              <label class="lbl">Meeting Type *</label>
+              <select id="pmType" class="select">
+                <option value="Pipeline">Pipeline</option>
+                <option value="Completed">Completed</option>
+              </select>
+            </div>
+            <div>
+              <label class="lbl">Date</label>
+              <input id="pmDate" type="date" class="input" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="lbl">Contact Person *</label>
+              <input id="pmPerson" required class="input" placeholder="e.g., Mr. Omkar Mandlik" />
+            </div>
+            <div>
+              <label class="lbl">Company *</label>
+              <input id="pmCompany" required class="input" placeholder="e.g., SCA IT Infrastructure" />
+            </div>
+          </div>
+          <div>
+            <label class="lbl">Notes / Outcome</label>
+            <textarea id="pmNotes" rows="3" class="textarea" placeholder="Meeting summary, next steps, or experience center visit details..."></textarea>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('meetingModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Meeting</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 10. Smart Excel Import Preview Modal -->
+  <div id="excelImportModal" class="modal-overlay hidden">
+    <div class="modal-box modal-lg">
+      <div class="modal-head">
+        <span>Import Excel Workbook (.xlsx)</span>
+        <button type="button" class="modal-close" onclick="closeModal('excelImportModal')">×</button>
+      </div>
+      <form id="excelImportForm" onsubmit="confirmExcelImport(event)">
+        <div class="modal-body">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <span id="exSummaryBadge" class="tier-badge">Scanning workbook...</span>
+            <span id="exFileName" class="muted"></span>
+          </div>
+          <div class="muted">Select which tabs to import. Existing companies &amp; deals are automatically deduplicated by name.</div>
+          <div id="exTabsList" class="line-items-box" style="max-height:320px;"></div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('excelImportModal')">Cancel</button>
+          <button type="submit" class="btn btn-green">Import Selected Tabs</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="toast hidden"></div>
 
@@ -1483,221 +1820,47 @@
       // 1. SUPABASE CONFIGURATION (Paste your credentials below for Cloud Sync)
       // =========================================================================
       const SUPABASE_URL = 'https://vpqzjqjgekxgizmvccuq.supabase.co';
-      const SUPABASE_KEY = 'sb_publishable_5iBt0ud3A-fDu0g7z3GFug_9wqyMr8f';
+      const SUPABASE_KEY = 'sb_publishable_JxONWbHdlRhQ8H4xch1ARg_2EeKUTj7';
       const TABLE_NAME = 'dashboard_state';
 
       function isSupabaseConfigured() {
         return (
           SUPABASE_URL && SUPABASE_KEY &&
+          SUPABASE_URL.indexOf('YOUR_SUPABASE_') === -1 &&
+          SUPABASE_KEY.indexOf('YOUR_SUPABASE_') === -1 &&
           SUPABASE_URL.indexOf('PASTE_YOUR_') === -1 &&
           SUPABASE_KEY.indexOf('PASTE_YOUR_') === -1 &&
           /^https?:\/\//i.test(SUPABASE_URL)
         );
       }
-
-      function getRestUrl() {
-        return SUPABASE_URL.replace(/\/+$/, '') + '/rest/v1/' + TABLE_NAME;
-      }
-
-      // =========================================================================
-      // 2. CONSTANTS, STATE & GLOBAL ERROR REPORTING
-      // =========================================================================
+// ... existing code ... -->
       var LS_KEY = 'vertaxis_sales_state_v1';
+      var LS_PARTNER_KEY = 'vertaxis_partners_state_v1';
       var UNLOCK_KEY = 'vertaxis_session_role';
       var IS_VIEWER = false;
       var activeTab = 'dashboard';
+      var partnerSubTab = 'partners';
+      var partnerPage = 1;
+      var PARTNER_PAGE_SIZE = 50;
       var customFromVal = '';
       var customToVal = '';
       var pdfItemsCache = [];
+      var excelParsedCache = [];
       var toastTimer = null;
 
-      var STAGES = [
-        { name: 'Marketing Qualified Lead', color: '#1D63ED', width: 100 },
-        { name: 'In Nurturing',             color: '#0891B2', width: 89 },
-        { name: 'Sales Qualified Lead',     color: '#22A85A', width: 78 },
-        { name: 'Quotation Sent',           color: '#EA8C00', width: 67 },
-        { name: 'Negotiation',              color: '#8B5CF6', width: 56 },
-        { name: 'Won',                      color: '#15803D', width: 45 }
+      var partnerState = { partners: [], partnerMeetings: [] };
+      var PARTNER_STATUSES = [
+        'Meeting / Visit Awaiting', 'In Discussion',
+        'Email Sent', 'Conversation Done', 'Contact Not Reachable', 'Follow-up',
+        'No Response', 'No Requirements', 'Not Relevant', 'New / Not Contacted'
       ];
-
-      var TAB_META = {
-        dashboard:     { title: 'Sales Dashboard', sub: 'Track your LED Sales Pipeline at a Glance' },
-        companies:     { title: 'Companies',       sub: 'Manage your LED display client accounts' },
-        opportunities: { title: 'Opportunities',   sub: 'Manage quotations and funnel progression' },
-        followups:     { title: 'Follow-ups',      sub: 'Stay on top of client callbacks and quotes' },
-        reports:       { title: 'Reports',         sub: 'Stage analytics and executive lead performance' },
-        settings:      { title: 'Settings',        sub: 'Security PINs, backups, and data management' },
-        leadspool:     { title: 'Leads Pool',      sub: 'Track leads forwarded to junior sales executives' }
+// ... existing code ... -->
+        reports:       { title: 'Reports',           sub: 'Stage analytics and executive lead performance' },
+        settings:      { title: 'Settings',          sub: 'Security PINs, backups, and data management' },
+        leadspool:     { title: 'Leads Pool',        sub: 'Track leads forwarded to junior sales executives' },
+        partners:      { title: 'Partner Directory', sub: 'System Integrators, AV Partners & Meetings (Admin Only)' }
       };
-
-      function showError(msg) {
-        var b = document.getElementById('errorBanner');
-        var m = document.getElementById('errorBannerMsg');
-        if (b && m) {
-          m.textContent = msg;
-          b.classList.remove('hidden');
-        }
-      }
-
-      function dismissErrorBanner() {
-        var b = document.getElementById('errorBanner');
-        if (b) b.classList.add('hidden');
-      }
-
-      window.onerror = function (msg, src, line) {
-        showError('Runtime Error: ' + msg + (line ? ' (Line ' + line + ')' : ''));
-        return false;
-      };
-      window.onunhandledrejection = function (e) {
-        showError('Async Error: ' + (e.reason && e.reason.message ? e.reason.message : String(e.reason || 'Unknown')));
-      };
-
-      function emptyState(pin, viewerPin) {
-        var p = /^\d{4}$/.test(String(pin || '')) ? String(pin) : '1234';
-        var vp = /^\d{4}$/.test(String(viewerPin || '')) ? String(viewerPin) : '0000';
-        return {
-          companies: [],
-          opportunities: [],
-          followUps: [],
-          leadsPool: [],
-          settings: { pin: p, viewerPin: vp },
-          pin: p,
-          viewerPin: vp
-        };
-      }
-
-      var state = emptyState('1234', '0000');
-
-      function migrateStage(s) {
-        var v = String(s || '').trim();
-        if (v === 'Prospect Identified') return 'Marketing Qualified Lead';
-        if (v === 'Qualified') return 'Sales Qualified Lead';
-        var found = STAGES.some(function (st) { return st.name === v; });
-        return found ? v : 'Marketing Qualified Lead';
-      }
-
-      function normalizeState(raw) {
-        if (!raw || typeof raw !== 'object') return emptyState('1234', '0000');
-        var rawPin = (raw.settings && raw.settings.pin) || raw.pin || raw.securityPin || '1234';
-        var rawVPin = (raw.settings && raw.settings.viewerPin) || raw.viewerPin || '0000';
-        var pin = /^\d{4}$/.test(String(rawPin)) ? String(rawPin) : '1234';
-        var viewerPin = /^\d{4}$/.test(String(rawVPin)) ? String(rawVPin) : '0000';
-
-        var companies = Array.isArray(raw.companies) ? raw.companies.map(function (c) {
-          return {
-            id: c.id || uid(),
-            name: String(c.name || '').trim(),
-            contact: String(c.contact || c.contactPerson || '—').trim(),
-            industry: String(c.industry || c.sector || 'General').trim()
-          };
-        }).filter(function (c) { return c.name; }) : [];
-
-        var opportunities = Array.isArray(raw.opportunities) ? raw.opportunities.map(function (o) {
-          return {
-            id: o.id || uid(),
-            company: String(o.company || '').trim(),
-            title: String(o.title || o.deal || 'LED Display Project').trim(),
-            value: Number(o.value) || 0,
-            stage: migrateStage(o.stage),
-            date: /^\d{4}-\d{2}-\d{2}$/.test(String(o.date || '')) ? String(o.date) : isoDate(new Date()),
-            quoteNo: String(o.quoteNo || '').trim()
-          };
-        }).filter(function (o) { return o.company; }) : [];
-
-        var rawFu = Array.isArray(raw.followUps) ? raw.followUps : (Array.isArray(raw.followups) ? raw.followups : []);
-        var followUps = rawFu.map(function (f) {
-          return {
-            id: f.id || uid(),
-            company: String(f.company || '').trim(),
-            task: String(f.task || f.note || '').trim(),
-            dueDate: /^\d{4}-\d{2}-\d{2}$/.test(String(f.dueDate || '')) ? String(f.dueDate) : isoDate(new Date()),
-            priority: ['High', 'Medium', 'Low'].indexOf(f.priority) >= 0 ? f.priority : 'Medium',
-            done: Boolean(f.done)
-          };
-        }).filter(function (f) { return f.company || f.task; });
-
-        var rawLp = Array.isArray(raw.leadsPool) ? raw.leadsPool : [];
-        var leadsPool = rawLp.map(function (l) {
-          return {
-            id: l.id || uid(),
-            date: /^\d{4}-\d{2}-\d{2}$/.test(String(l.date || '')) ? String(l.date) : isoDate(new Date()),
-            company: String(l.company || '').trim(),
-            contactName: String(l.contactName || '').trim(),
-            contactNumber: String(l.contactNumber || '').trim(),
-            sector: String(l.sector || 'General').trim(),
-            assignedTo: String(l.assignedTo || 'Unassigned').trim(),
-            amount: Number(l.amount) || 0,
-            notes: String(l.notes || '').trim()
-          };
-        }).filter(function (l) { return l.company; });
-
-        return {
-          companies: companies,
-          opportunities: opportunities,
-          followUps: followUps,
-          leadsPool: leadsPool,
-          settings: { pin: pin, viewerPin: viewerPin },
-          pin: pin,
-          viewerPin: viewerPin
-        };
-      }
-
-      // =========================================================================
-      // 3. UTILITIES
-      // =========================================================================
-      function uid() {
-        return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
-      }
-
-      function isoDate(d) {
-        var dt = d instanceof Date ? d : new Date();
-        var y = dt.getFullYear();
-        var m = String(dt.getMonth() + 1).padStart(2, '0');
-        var day = String(dt.getDate()).padStart(2, '0');
-        return y + '-' + m + '-' + day;
-      }
-
-      function esc(str) {
-        return String(str == null ? '' : str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
-      }
-
-      function fmtL(val) {
-        var n = Number(val) || 0;
-        var s = n % 1 === 0 ? n.toFixed(1) : n.toFixed(2).replace(/0$/, '');
-        return '₹' + s + ' L';
-      }
-
-      function toast(msg) {
-        var el = document.getElementById('toast');
-        if (!el) return;
-        el.textContent = msg;
-        el.classList.remove('hidden');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () { el.classList.add('hidden'); }, 3200);
-      }
-
-      function setSyncPill(mode, label) {
-        var dot = document.getElementById('syncDot');
-        var txt = document.getElementById('syncText');
-        if (dot) dot.className = 'sync-dot ' + mode;
-        if (txt) txt.textContent = label;
-      }
-
-      function fetchWithTimeout(url, opts, ms) {
-        var ctrl = new AbortController();
-        var timer = setTimeout(function () { ctrl.abort(); }, ms || 8000);
-        opts.signal = ctrl.signal;
-        return fetch(url, opts).finally(function () { clearTimeout(timer); });
-      }
-
-      // =========================================================================
-      // 4. LOCAL STORAGE & SUPABASE SYNC
-      // =========================================================================
+// ... existing code ... -->
       function saveLocal() {
         try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
       }
@@ -1711,70 +1874,66 @@
         }
       }
 
-      async function loadFromSupabase(manual) {
-        if (!isSupabaseConfigured()) {
-          setSyncPill('local', IS_VIEWER ? 'View Only' : 'Local Mode');
-          var cfgB = document.getElementById('localConfigBanner');
-          if (cfgB && !IS_VIEWER) cfgB.classList.remove('hidden');
-          renderAll();
-          if (manual) toast('Running in Local Mode (add Supabase URL & Key for cloud sync)');
-          return;
-        }
+      function savePartnersLocal() {
+        try { localStorage.setItem(LS_PARTNER_KEY, JSON.stringify(partnerState)); } catch (e) {}
+      }
 
-        setSyncPill('syncing', 'Syncing...');
+      function loadPartnersLocal() {
         try {
-          var res = await fetchWithTimeout(getRestUrl() + '?id=eq.1&select=id,data', {
-            method: 'GET',
-            headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' }
-          }, 8000);
-          if (!res.ok) throw new Error('HTTP ' + res.status + ' ' + (await res.text()));
-          var rows = await res.json();
-          if (Array.isArray(rows) && rows.length && rows[0].data && typeof rows[0].data === 'object') {
-            var cloud = normalizeState(rows[0].data);
-            var hasCloud = cloud.companies.length || cloud.opportunities.length || cloud.followUps.length || cloud.leadsPool.length;
-            if (hasCloud) {
-              state = cloud;
-              saveLocal();
-            } else {
-              state.settings.pin = cloud.settings.pin;
-              state.settings.viewerPin = cloud.settings.viewerPin;
-              state.pin = cloud.settings.pin;
-              state.viewerPin = cloud.settings.viewerPin;
-            }
-          }
-          dismissErrorBanner();
-          setSyncPill('synced', IS_VIEWER ? 'View Only' : 'Synced');
-          updatePinHelper();
-          renderAll();
-          if (manual) toast('Synced from Supabase');
-        } catch (err) {
-          setSyncPill('error', 'Sync Error');
-          showError('Supabase Sync Issue: ' + (err.name === 'AbortError' ? 'Request timed out (8s).' : (err.message || err)));
+          var raw = localStorage.getItem(LS_PARTNER_KEY);
+          if (!raw) return null;
+          var p = JSON.parse(raw);
+          return {
+            partners: Array.isArray(p.partners) ? p.partners : [],
+            partnerMeetings: Array.isArray(p.partnerMeetings) ? p.partnerMeetings : []
+          };
+        } catch (e) {
+          return null;
         }
       }
 
-      async function saveToSupabase(manual) {
-        if (IS_VIEWER) return; // Strict Read-Only Guard
-        saveLocal();
-        renderAll();
+      async function loadPartnersFromSupabase() {
+        if (IS_VIEWER || !isSupabaseConfigured()) return;
+        try {
+          var res = await fetchWithTimeout(getRestUrl() + '?id=eq.2&select=id,data', {
+            method: 'GET',
+            headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' }
+          }, 8000);
+          if (!res.ok) return;
+          var rows = await res.json();
+          if (Array.isArray(rows) && rows.length && rows[0].data && typeof rows[0].data === 'object') {
+            var d = rows[0].data;
+            partnerState = {
+              partners: Array.isArray(d.partners) ? d.partners : [],
+              partnerMeetings: Array.isArray(d.partnerMeetings) ? d.partnerMeetings : []
+            };
+            savePartnersLocal();
+            updateSidebarBadges();
+            renderPartners();
+            renderPartnerMeetings();
+          }
+        } catch (e) {}
+      }
 
-        if (!isSupabaseConfigured()) {
-          setSyncPill('local', 'Local Mode');
-          return;
-        }
-
+      async function savePartnersToSupabase() {
+        if (IS_VIEWER) return;
+        savePartnersLocal();
+        updateSidebarBadges();
+        renderPartners();
+        renderPartnerMeetings();
+        if (!isSupabaseConfigured()) return;
         setSyncPill('syncing', 'Syncing...');
         try {
-          var res = await fetchWithTimeout(getRestUrl() + '?id=eq.1', {
+          var res = await fetchWithTimeout(getRestUrl() + '?id=eq.2', {
             method: 'PATCH',
             headers: {
               'apikey': SUPABASE_KEY,
               'Content-Type': 'application/json',
               'Prefer': 'return=representation'
             },
-            body: JSON.stringify({ data: state })
+            body: JSON.stringify({ data: partnerState })
           }, 8000);
-          if (!res.ok) throw new Error('PATCH HTTP ' + res.status + ' ' + (await res.text()));
+          if (!res.ok) throw new Error('PATCH id=2 HTTP ' + res.status);
           var rows = await res.json();
           if (!Array.isArray(rows) || rows.length === 0) {
             var postRes = await fetchWithTimeout(getRestUrl(), {
@@ -1784,299 +1943,27 @@
                 'Content-Type': 'application/json',
                 'Prefer': 'return=representation'
               },
-              body: JSON.stringify({ id: 1, data: state })
+              body: JSON.stringify({ id: 2, data: partnerState })
             }, 8000);
-            if (!postRes.ok) throw new Error('POST HTTP ' + postRes.status + ' ' + (await postRes.text()));
+            if (!postRes.ok) throw new Error('POST id=2 HTTP ' + postRes.status);
           }
-          dismissErrorBanner();
           setSyncPill('synced', 'Synced');
-          if (manual) toast('Saved to Supabase');
         } catch (err) {
           setSyncPill('error', 'Sync Error');
-          showError('Save Error: ' + (err.name === 'AbortError' ? 'Timed out (8s).' : (err.message || err)));
+          showError('Partner Sync Error: ' + (err.message || err));
         }
       }
-
-      // =========================================================================
-      // 5. STRICT VIEWER MODE, SHARE LINK & DUAL-PIN LOCK
-      // =========================================================================
-      function applyViewerModeUI() {
-        document.body.classList.toggle('viewer-mode', IS_VIEWER);
-        var vb = document.getElementById('viewerBadge');
-        var sp = document.getElementById('syncPill');
-        var exitBtn = document.getElementById('exitViewerBtn');
-        var lpSub = document.getElementById('lpSubtitle');
-
-        if (vb) vb.classList.toggle('hidden', !IS_VIEWER);
-        if (sp) sp.classList.toggle('hidden', IS_VIEWER);
-        if (exitBtn) exitBtn.classList.toggle('hidden', !IS_VIEWER);
-        if (lpSub) {
-          lpSub.textContent = IS_VIEWER
-            ? 'Read-only view of leads forwarded to junior sales executives.'
-            : 'Tip: Press Ctrl+V anywhere on this tab to paste a WhatsApp screenshot!';
-        }
-
-        document.getElementById('profileAvatar').textContent = IS_VIEWER ? 'VW' : 'KP';
-        document.getElementById('profileName').textContent = IS_VIEWER ? 'Viewer ▾' : 'Kiran Patil ▾';
+// ... existing code ... -->
         document.getElementById('profileMenuName').textContent = IS_VIEWER ? 'Guest Viewer' : 'Kiran Patil';
         document.getElementById('profileMenuRole').textContent = IS_VIEWER ? 'Read-Only Access' : 'VERTAXIS Admin';
 
-        if (IS_VIEWER && activeTab === 'settings') switchTab('dashboard');
+        if (IS_VIEWER && (activeTab === 'settings' || activeTab === 'partners')) switchTab('dashboard');
       }
-
-      function shareViewerLink() {
-        if (IS_VIEWER) return;
-        var url = window.location.origin + window.location.pathname + '?mode=view';
-        var ta = document.createElement('textarea');
-        ta.value = url;
-        ta.setAttribute('readonly', '');
-        ta.style.position = 'fixed';
-        ta.style.top = '-9999px';
-        document.body.appendChild(ta);
-        ta.select();
-        var copied = false;
-        try { copied = document.execCommand('copy'); } catch (e) {}
-        document.body.removeChild(ta);
-        if (copied) {
-          toast('Viewer link copied! Recipients can view everything but cannot edit.');
-        } else if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(url).then(function () {
-            toast('Viewer link copied! Recipients can view everything but cannot edit.');
-          });
-        } else {
-          toast('Viewer URL: ' + url);
-        }
-      }
-
-      function updatePinHelper() {
-        var h = document.getElementById('pinHelper');
-        if (h) h.classList.toggle('hidden', state.settings.pin !== '1234' && state.settings.viewerPin !== '0000');
-      }
-
-      function initAuth() {
-        updatePinHelper();
-        var ov = document.getElementById('pinOverlay');
-        var inp = document.getElementById('pinInput');
-        var params = new URLSearchParams(window.location.search);
-
-        if (params.get('mode') === 'view') {
-          IS_VIEWER = true;
-          ov.classList.add('hidden');
-          applyViewerModeUI();
-          return;
-        }
-
-        var role = sessionStorage.getItem(UNLOCK_KEY);
-        if (role === 'admin') {
-          IS_VIEWER = false;
-          ov.classList.add('hidden');
-          applyViewerModeUI();
-        } else if (role === 'viewer') {
-          IS_VIEWER = true;
-          ov.classList.add('hidden');
-          applyViewerModeUI();
-        } else {
-          ov.classList.remove('hidden');
-          inp.value = '';
-          setTimeout(function () { inp.focus(); }, 60);
-        }
-
-        inp.addEventListener('input', function () {
-          this.value = this.value.replace(/\D/g, '').slice(0, 4);
-          document.getElementById('pinError').textContent = '';
-          if (this.value.length === 4 && (this.value === state.settings.pin || this.value === state.settings.viewerPin)) {
-            verifyPin();
-          }
-        });
-        inp.addEventListener('keydown', function (e) {
-          if (e.key === 'Enter') { e.preventDefault(); verifyPin(); }
-        });
-      }
-
-      function verifyPin() {
-        var inp = document.getElementById('pinInput');
-        var err = document.getElementById('pinError');
-        var val = inp.value.trim();
-
-        if (val === state.settings.pin) {
-          IS_VIEWER = false;
-          sessionStorage.setItem(UNLOCK_KEY, 'admin');
-          document.getElementById('pinOverlay').classList.add('hidden');
-          inp.value = '';
-          err.textContent = '';
-          applyViewerModeUI();
-          renderAll();
-        } else if (val === state.settings.viewerPin) {
-          IS_VIEWER = true;
-          sessionStorage.setItem(UNLOCK_KEY, 'viewer');
-          document.getElementById('pinOverlay').classList.add('hidden');
-          inp.value = '';
-          err.textContent = '';
-          applyViewerModeUI();
-          renderAll();
-          toast('Unlocked in Strict Read-Only Viewer Mode');
-        } else {
-          err.textContent = val.length < 4 ? 'Please enter all 4 digits.' : 'Incorrect PIN. Please try again.';
-          inp.value = '';
-          inp.focus();
-          var card = document.getElementById('pinCard');
-          if (card) { card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); }
-        }
-      }
-
-      function lockDashboard() {
-        document.getElementById('profileDropdown').classList.add('hidden');
-        sessionStorage.removeItem(UNLOCK_KEY);
-        IS_VIEWER = false;
-        applyViewerModeUI();
-        document.getElementById('pinOverlay').classList.remove('hidden');
-        var inp = document.getElementById('pinInput');
-        inp.value = '';
-        setTimeout(function () { inp.focus(); }, 60);
-      }
-
-      function exitViewerMode() {
-        sessionStorage.removeItem(UNLOCK_KEY);
-        window.location.href = window.location.origin + window.location.pathname;
-      }
-
-      function updateAdminPin(e) {
-        e.preventDefault();
-        if (IS_VIEWER) return;
-        var cur = document.getElementById('curAdminPin').value.trim();
-        var nxt = document.getElementById('newAdminPin').value.trim();
-        if (cur !== state.settings.pin) { toast('Current Admin PIN is incorrect'); return; }
-        if (!/^\d{4}$/.test(nxt)) { toast('Admin PIN must be exactly 4 digits'); return; }
-        if (nxt === state.settings.viewerPin) { toast('Admin PIN and Viewer PIN must be different'); return; }
-        state.settings.pin = nxt;
-        state.pin = nxt;
-        document.getElementById('adminPinForm').reset();
-        updatePinHelper();
-        saveToSupabase(false);
-        toast('Admin PIN updated');
-      }
-
-      function updateViewerPin(e) {
-        e.preventDefault();
-        if (IS_VIEWER) return;
-        var cur = document.getElementById('curAdminForViewer').value.trim();
-        var nxt = document.getElementById('newViewerPin').value.trim();
-        if (cur !== state.settings.pin) { toast('Current Admin PIN is incorrect'); return; }
-        if (!/^\d{4}$/.test(nxt)) { toast('Viewer PIN must be exactly 4 digits'); return; }
-        if (nxt === state.settings.pin) { toast('Viewer PIN must differ from Admin PIN'); return; }
-        state.settings.viewerPin = nxt;
-        state.viewerPin = nxt;
-        document.getElementById('viewerPinForm').reset();
-        updatePinHelper();
-        saveToSupabase(false);
-        toast('Viewer PIN updated');
-      }
-
-      // =========================================================================
-      // 6. NAVIGATION, DATE FILTER & MODALS
-      // =========================================================================
+// ... existing code ... -->
       function switchTab(tab) {
-        if (IS_VIEWER && tab === 'settings') tab = 'dashboard';
+        if (IS_VIEWER && (tab === 'settings' || tab === 'partners')) tab = 'dashboard';
         activeTab = tab;
-        document.querySelectorAll('.view-sec').forEach(function (el) {
-          el.classList.toggle('hidden', el.id !== 'view-' + tab);
-        });
-        document.querySelectorAll('.nav-btn').forEach(function (btn) {
-          btn.classList.toggle('active', btn.getAttribute('data-tab') === tab);
-        });
-        var meta = TAB_META[tab] || TAB_META.dashboard;
-        document.getElementById('headerTitle').textContent = meta.title;
-        document.getElementById('headerSubtitle').textContent = meta.sub;
-        toggleSidebar(false);
-        renderAll();
-      }
-
-      function toggleSidebar(force) {
-        var sb = document.getElementById('sidebar');
-        var bd = document.getElementById('sidebarBackdrop');
-        var open = typeof force === 'boolean' ? force : !sb.classList.contains('open');
-        sb.classList.toggle('open', open);
-        bd.classList.toggle('open', open);
-      }
-
-      function toggleProfileMenu(e) {
-        e.stopPropagation();
-        document.getElementById('profileDropdown').classList.toggle('hidden');
-      }
-
-      document.addEventListener('click', function () {
-        var dd = document.getElementById('profileDropdown');
-        if (dd) dd.classList.add('hidden');
-      });
-
-      function openModal(id) {
-        if (IS_VIEWER) return;
-        var el = document.getElementById(id);
-        if (el) el.classList.remove('hidden');
-      }
-
-      function closeModal(id) {
-        var el = document.getElementById(id);
-        if (el) el.classList.add('hidden');
-      }
-
-      function handleDateRangeChange() {
-        var v = document.getElementById('dateRangeSelect').value;
-        var bar = document.getElementById('customDateBar');
-        if (v === 'custom') {
-          bar.classList.remove('hidden');
-          if (!document.getElementById('customFrom').value) {
-            var d = new Date();
-            document.getElementById('customTo').value = isoDate(d);
-            d.setMonth(d.getMonth() - 1);
-            document.getElementById('customFrom').value = isoDate(d);
-          }
-        } else {
-          bar.classList.add('hidden');
-          renderAll();
-        }
-      }
-
-      function applyCustomDateRange() {
-        customFromVal = document.getElementById('customFrom').value;
-        customToVal = document.getElementById('customTo').value;
-        renderAll();
-      }
-
-      function getFilteredOpps() {
-        var mode = document.getElementById('dateRangeSelect').value;
-        if (mode === 'all') return state.opportunities.slice();
-        var now = new Date();
-        var y = now.getFullYear(), m = now.getMonth();
-        var start = null, end = null;
-
-        if (mode === 'this_month') {
-          start = new Date(y, m, 1); end = new Date(y, m + 1, 0, 23, 59, 59);
-        } else if (mode === 'last_month') {
-          start = new Date(y, m - 1, 1); end = new Date(y, m, 0, 23, 59, 59);
-        } else if (mode === 'this_quarter') {
-          var q = Math.floor(m / 3) * 3;
-          start = new Date(y, q, 1); end = new Date(y, q + 3, 0, 23, 59, 59);
-        } else if (mode === 'last_6_months') {
-          start = new Date(y, m - 5, 1); end = new Date(y, m + 1, 0, 23, 59, 59);
-        } else if (mode === 'this_year') {
-          start = new Date(y, 0, 1); end = new Date(y, 11, 31, 23, 59, 59);
-        } else if (mode === 'custom') {
-          start = customFromVal ? new Date(customFromVal + 'T00:00:00') : null;
-          end = customToVal ? new Date(customToVal + 'T23:59:59') : null;
-        }
-
-        return state.opportunities.filter(function (o) {
-          var dt = new Date(o.date + 'T12:00:00');
-          if (start && dt < start) return false;
-          if (end && dt > end) return false;
-          return true;
-        });
-      }
-
-      // =========================================================================
-      // 7. RENDERING FUNCTIONS
-      // =========================================================================
+// ... existing code ... -->
       function renderAll() {
         updateSidebarBadges();
         renderDashboard();
@@ -2085,6 +1972,10 @@
         renderFollowups();
         renderReports();
         renderLeadsPool();
+        if (!IS_VIEWER) {
+          renderPartners();
+          renderPartnerMeetings();
+        }
       }
 
       function updateSidebarBadges() {
@@ -2095,1051 +1986,643 @@
         var lpCount = state.leadsPool.length;
         var lb = document.getElementById('navLpBadge');
         if (lb) { lb.textContent = lpCount; lb.classList.toggle('hidden', lpCount === 0); }
+
+        var pdCount = partnerState.partners.length;
+        var pb = document.getElementById('navPartnerBadge');
+        if (pb) { pb.textContent = pdCount; pb.classList.toggle('hidden', pdCount === 0); }
+      }
+// ... existing code ... -->
+      // =========================================================================
+      // 11. PARTNER DIRECTORY, PARTNER MEETINGS & SMART EXCEL IMPORTER (SheetJS)
+      // =========================================================================
+      function getStatusClass(st) {
+        if (st === 'Meeting / Visit Awaiting' || st === 'In Discussion') return 'st-green';
+        if (st === 'Email Sent' || st === 'Conversation Done' || st === 'Contact Not Reachable' || st === 'Follow-up') return 'st-amber';
+        if (st === 'No Response' || st === 'No Requirements' || st === 'Not Relevant') return 'st-red';
+        return 'st-gray';
       }
 
-      function prioPill(p) {
-        var cls = p === 'High' ? 'prio-high' : (p === 'Low' ? 'prio-low' : 'prio-med');
-        return '<span class="prio-pill ' + cls + '">' + esc(p) + '</span>';
+      function normalizeOutreachStatus(raw) {
+        var s = String(raw || '').trim().toLowerCase();
+        if (!s) return 'New / Not Contacted';
+        if (/meeting|visit|awaiting/.test(s)) return 'Meeting / Visit Awaiting';
+        if (/discussion|interest|positive|called/.test(s)) return 'In Discussion';
+        if (/email\s*sent|mail\s*sent/.test(s)) return 'Email Sent';
+        if (/conversation|talk|spoke|reception/.test(s)) return 'Conversation Done';
+        if (/not\s*reachable|switch|busy/.test(s)) return 'Contact Not Reachable';
+        if (/follow/.test(s)) return 'Follow-up';
+        if (/no\s*response|not\s*responding/.test(s)) return 'No Response';
+        if (/no\s*req/.test(s)) return 'No Requirements';
+        if (/not\s*rel|irrelevant/.test(s)) return 'Not Relevant';
+        return 'Follow-up';
       }
 
-      function dueInfo(dateStr) {
-        var today = isoDate(new Date());
-        if (dateStr < today) return { t: 'Overdue (' + dateStr + ')', c: 'due-over' };
-        if (dateStr === today) return { t: 'Today', c: 'due-today' };
-        var tmr = new Date(); tmr.setDate(tmr.getDate() + 1);
-        if (dateStr === isoDate(tmr)) return { t: 'Tomorrow', c: 'due-ok' };
-        return { t: dateStr, c: 'due-ok' };
+      function switchPartnerSubTab(sub) {
+        partnerSubTab = sub;
+        var isP = sub === 'partners';
+        document.getElementById('pdSubPartners').classList.toggle('hidden', !isP);
+        document.getElementById('pdSubMeetings').classList.toggle('hidden', isP);
+        document.getElementById('subtabPartnersBtn').classList.toggle('active', isP);
+        document.getElementById('subtabMeetingsBtn').classList.toggle('active', !isP);
+        document.getElementById('pdAddPartnerBtn').classList.toggle('hidden', !isP);
+        document.getElementById('pdAddMeetingBtn').classList.toggle('hidden', isP);
       }
 
-      function renderDashboard() {
-        var opps = getFilteredOpps();
-        var openOpps = opps.filter(function (o) { return o.stage !== 'Won'; });
-        var wonOpps = opps.filter(function (o) { return o.stage === 'Won'; });
-        var nurtOpps = opps.filter(function (o) { return o.stage === 'In Nurturing'; });
-        var activeOpps = opps.filter(function (o) {
-          return ['Sales Qualified Lead', 'Quotation Sent', 'Negotiation'].indexOf(o.stage) >= 0;
+      function renderPartners() {
+        var all = partnerState.partners;
+        var activeC = all.filter(function (p) { return p.status === 'Meeting / Visit Awaiting' || p.status === 'In Discussion'; }).length;
+        var contC = all.filter(function (p) { return ['Email Sent', 'Conversation Done', 'Contact Not Reachable', 'Follow-up'].indexOf(p.status) >= 0; }).length;
+
+        document.getElementById('pdKpiTotal').textContent = all.length;
+        document.getElementById('pdKpiActive').textContent = activeC;
+        document.getElementById('pdKpiContacted').textContent = contC;
+        document.getElementById('pdKpiMeetings').textContent = partnerState.partnerMeetings.length;
+
+        // Populate Category & City filters
+        var cats = {}, cities = {};
+        all.forEach(function (p) {
+          if (p.category) cats[p.category] = true;
+          if (p.city) cities[p.city] = true;
         });
+        var catSel = document.getElementById('pdCatFilter');
+        var curCat = catSel.value || 'All';
+        catSel.innerHTML = '<option value="All">All Categories / Tabs</option>' +
+          Object.keys(cats).sort().map(function (c) { return '<option value="' + esc(c) + '"' + (c === curCat ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('');
 
-        var pipeSum = openOpps.reduce(function (a, b) { return a + b.value; }, 0);
-        var nurtSum = nurtOpps.reduce(function (a, b) { return a + b.value; }, 0);
-        var actSum = activeOpps.reduce(function (a, b) { return a + b.value; }, 0);
-        var wonSum = wonOpps.reduce(function (a, b) { return a + b.value; }, 0);
-        var totalAll = opps.reduce(function (a, b) { return a + b.value; }, 0);
+        var citySel = document.getElementById('pdCityFilter');
+        var curCity = citySel.value || 'All';
+        citySel.innerHTML = '<option value="All">All Cities</option>' +
+          Object.keys(cities).sort().map(function (c) { return '<option value="' + esc(c) + '"' + (c === curCity ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('');
 
-        document.getElementById('kpiTotalPipe').textContent = fmtL(pipeSum);
-        document.getElementById('kpiTotalPipeSub').textContent = openOpps.length + ' open deal' + (openOpps.length === 1 ? '' : 's');
+        var q = (document.getElementById('pdSearch').value || '').trim().toLowerCase();
+        var catF = catSel.value;
+        var cityF = citySel.value;
+        var stF = document.getElementById('pdStatusFilter').value;
 
-        document.getElementById('kpiNurturing').textContent = fmtL(nurtSum);
-        document.getElementById('kpiNurturingSub').textContent = (pipeSum ? Math.round((nurtSum / pipeSum) * 100) : 0) + '% of Pipeline';
-
-        document.getElementById('kpiActive').textContent = fmtL(actSum);
-        document.getElementById('kpiActiveSub').textContent = (pipeSum ? Math.round((actSum / pipeSum) * 100) : 0) + '% of Pipeline';
-
-        document.getElementById('kpiWon').textContent = fmtL(wonSum);
-        document.getElementById('kpiWonSub').textContent = wonOpps.length + ' deal' + (wonOpps.length === 1 ? '' : 's') + ' won';
-
-        // Sales Funnel
-        var funnelHtml = STAGES.map(function (st) {
-          var val = opps.filter(function (o) { return o.stage === st.name; }).reduce(function (a, b) { return a + b.value; }, 0);
-          var pct = totalAll > 0 ? Math.round((val / totalAll) * 100) : 0;
-          return (
-            '<div class="funnel-row" onclick="jumpStage(\'' + esc(st.name) + '\')">' +
-              '<div class="funnel-bar-box">' +
-                '<div class="funnel-trap" style="width:' + st.width + '%;background:' + st.color + ';">' + esc(st.name) + '</div>' +
-              '</div>' +
-              '<div class="funnel-meta">' + fmtL(val) + '<span class="funnel-pct">(' + pct + '%)</span></div>' +
-            '</div>'
-          );
-        }).join('');
-        document.getElementById('funnelContainer').innerHTML = funnelHtml;
-
-        // Pending Follow-ups Widget
-        var pend = state.followUps.filter(function (f) { return !f.done; }).sort(function (a, b) {
-          return a.dueDate.localeCompare(b.dueDate);
-        });
-        var fuEl = document.getElementById('dashFollowupsBody');
-        if (!pend.length) {
-          fuEl.innerHTML = '<div class="empty-box"><div>No pending follow-ups.</div>' +
-            (IS_VIEWER ? '' : '<button type="button" class="btn btn-sm btn-primary admin-only" onclick="openFollowupModal()">+ Add Follow-up</button>') +
-            '</div>';
-        } else {
-          fuEl.innerHTML = pend.slice(0, 6).map(function (f) {
-            var di = dueInfo(f.dueDate);
-            var doneBtn = IS_VIEWER ? '' : '<button type="button" class="btn btn-sm btn-green-soft admin-only" onclick="toggleFuDone(\'' + esc(f.id) + '\')">Done</button>';
-            return (
-              '<div class="fu-row">' +
-                '<div class="fu-left">' + prioPill(f.priority) +
-                  '<div style="min-width:0;"><div class="fu-title">' + esc(f.company) + '</div><div class="fu-task">' + esc(f.task) + '</div></div>' +
-                '</div>' +
-                '<div class="fu-right"><span class="' + di.c + '">' + esc(di.t) + '</span>' + doneBtn + '</div>' +
-              '</div>'
-            );
-          }).join('');
-        }
-
-        renderTrendSVG(opps);
-      }
-
-      function renderTrendSVG(opps) {
-        var container = document.getElementById('trendChartContainer');
-        var map = {};
-        opps.forEach(function (o) {
-          var key = (o.date || isoDate(new Date())).slice(0, 7);
-          if (!map[key]) map[key] = { pipe: 0, won: 0 };
-          if (o.stage === 'Won') map[key].won += o.value;
-          else map[key].pipe += o.value;
-        });
-        var keys = Object.keys(map).sort();
-        if (!keys.length) {
-          container.innerHTML = '<div class="empty-box">Add opportunities or upload a quotation PDF to visualize monthly pipeline trends.</div>';
-          return;
-        }
-        var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-        var pts = keys.map(function (k) {
-          var p = k.split('-');
-          var lbl = (months[parseInt(p[1], 10) - 1] || p[1]) + ' ' + p[0].slice(2);
-          return { lbl: lbl, pipe: Number(map[k].pipe.toFixed(2)), won: Number(map[k].won.toFixed(2)) };
-        });
-
-        var W = 820, H = 220, padL = 52, padR = 30, padT = 24, padB = 34;
-        var plotW = W - padL - padR, plotH = H - padT - padB;
-        var maxV = Math.max(10, Math.ceil(Math.max.apply(null, pts.map(function (p) { return Math.max(p.pipe, p.won); })) / 5) * 5);
-
-        function getX(i) {
-          return pts.length === 1 ? padL + plotW / 2 : padL + (i / (pts.length - 1)) * plotW;
-        }
-        function getY(v) {
-          return padT + plotH - (v / maxV) * plotH;
-        }
-
-        var gridSvg = '';
-        for (var g = 0; g <= 4; g++) {
-          var gv = (maxV / 4) * g;
-          var gy = getY(gv);
-          gridSvg += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (W - padR) + '" y2="' + gy + '" stroke="#E2E8F0" stroke-width="1" />';
-          gridSvg += '<text x="' + (padL - 8) + '" y="' + (gy + 4) + '" text-anchor="end" fill="#64748B" font-size="11" font-weight="600">' + Math.round(gv) + 'L</text>';
-        }
-
-        var pipePath = pts.map(function (p, i) { return (i === 0 ? 'M' : 'L') + getX(i) + ',' + getY(p.pipe); }).join(' ');
-        var wonPath = pts.map(function (p, i) { return (i === 0 ? 'M' : 'L') + getX(i) + ',' + getY(p.won); }).join(' ');
-
-        var dotsSvg = pts.map(function (p, i) {
-          var x = getX(i), yp = getY(p.pipe), yw = getY(p.won);
-          return (
-            '<circle cx="' + x + '" cy="' + yp + '" r="4.5" fill="#1D63ED" stroke="#FFFFFF" stroke-width="2" />' +
-            '<text x="' + x + '" y="' + (yp - 9) + '" text-anchor="middle" fill="#1D63ED" font-size="11" font-weight="700">' + p.pipe + 'L</text>' +
-            '<circle cx="' + x + '" cy="' + yw + '" r="4.5" fill="#16A34A" stroke="#FFFFFF" stroke-width="2" />' +
-            '<text x="' + x + '" y="' + (yw - 9) + '" text-anchor="middle" fill="#16A34A" font-size="11" font-weight="700">' + p.won + 'L</text>' +
-            '<text x="' + x + '" y="' + (H - 10) + '" text-anchor="middle" fill="#475569" font-size="11.5" font-weight="600">' + esc(p.lbl) + '</text>'
-          );
-        }).join('');
-
-        container.innerHTML =
-          '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block;max-height:240px;">' +
-            gridSvg +
-            (pts.length > 1 ? '<path d="' + pipePath + '" fill="none" stroke="#1D63ED" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />' : '') +
-            (pts.length > 1 ? '<path d="' + wonPath + '" fill="none" stroke="#16A34A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />' : '') +
-            dotsSvg +
-          '</svg>';
-      }
-
-      function renderCompanies() {
-        var dl = document.getElementById('companyDatalist');
-        if (dl) dl.innerHTML = state.companies.map(function (c) { return '<option value="' + esc(c.name) + '"></option>'; }).join('');
-        var tb = document.getElementById('companiesTbody');
-        if (!state.companies.length) {
-          tb.innerHTML = '<tr><td colspan="' + (IS_VIEWER ? 5 : 6) + '" style="text-align:center;padding:30px;color:#64748B;">No companies added yet.</td></tr>';
-          return;
-        }
-        tb.innerHTML = state.companies.map(function (c) {
-          var deals = state.opportunities.filter(function (o) { return o.company.toLowerCase() === c.name.toLowerCase(); });
-          var sum = deals.reduce(function (a, b) { return a + b.value; }, 0);
-          var actTd = IS_VIEWER ? '' : '<td class="r admin-only"><button type="button" class="act-btn act-del" onclick="deleteCompany(\'' + esc(c.id) + '\')">Delete</button></td>';
-          return '<tr><td class="b">' + esc(c.name) + '</td><td>' + esc(c.contact) + '</td><td>' + esc(c.industry) + '</td><td class="r b">' + deals.length + '</td><td class="r b nw">' + fmtL(sum) + '</td>' + actTd + '</tr>';
-        }).join('');
-      }
-
-      function renderOpportunities() {
-        var q = (document.getElementById('oppSearch').value || '').trim().toLowerCase();
-        var st = document.getElementById('oppStageFilter').value;
-        var list = getFilteredOpps().filter(function (o) {
-          if (st !== 'All' && o.stage !== st) return false;
-          if (q && (o.company + ' ' + o.title + ' ' + (o.quoteNo || '')).toLowerCase().indexOf(q) === -1) return false;
-          return true;
-        }).sort(function (a, b) { return b.date.localeCompare(a.date); });
-
-        var tb = document.getElementById('opportunitiesTbody');
-        if (!list.length) {
-          tb.innerHTML = '<tr><td colspan="' + (IS_VIEWER ? 4 : 5) + '" style="text-align:center;padding:30px;color:#64748B;">No matching opportunities found.</td></tr>';
-          return;
-        }
-        tb.innerHTML = list.map(function (o) {
-          var qTag = o.quoteNo ? '<span class="pill-quote">' + esc(o.quoteNo) + '</span>' : '';
-          var stObj = STAGES.find(function (x) { return x.name === o.stage; }) || STAGES[0];
-          var stageCell = IS_VIEWER
-            ? '<span class="stage-badge" style="background:' + stObj.color + ';">' + esc(o.stage) + '</span>'
-            : '<select class="select" style="height:31px;width:auto;font-size:12.5px;" onchange="updateOppStage(\'' + esc(o.id) + '\',this.value)">' +
-                STAGES.map(function (s) { return '<option value="' + esc(s.name) + '"' + (s.name === o.stage ? ' selected' : '') + '>' + esc(s.name) + '</option>'; }).join('') +
-              '</select>';
-          var actTd = IS_VIEWER ? '' : '<td class="r nw admin-only"><button type="button" class="act-btn act-edit" onclick="openEditOppModal(\'' + esc(o.id) + '\')">Edit</button><button type="button" class="act-btn act-del" onclick="deleteOpp(\'' + esc(o.id) + '\')">Delete</button></td>';
-          return '<tr><td><div><span class="b">' + esc(o.company) + '</span>' + qTag + '</div><div class="muted">' + esc(o.title) + '</div></td><td class="nw muted b">' + esc(o.date) + '</td><td class="r b nw">' + fmtL(o.value) + '</td><td>' + stageCell + '</td>' + actTd + '</tr>';
-        }).join('');
-      }
-
-      function renderFollowups() {
-        var fl = document.getElementById('fuFilter').value;
-        var pendCount = state.followUps.filter(function (f) { return !f.done; }).length;
-        document.getElementById('fuCountLabel').textContent = pendCount + ' pending follow-up' + (pendCount === 1 ? '' : 's');
-
-        var list = state.followUps.filter(function (f) {
-          return fl === 'Pending' ? !f.done : (fl === 'Completed' ? f.done : true);
-        }).sort(function (a, b) { return a.dueDate.localeCompare(b.dueDate); });
-
-        var el = document.getElementById('allFollowupsBody');
-        if (!list.length) {
-          el.innerHTML = '<div class="empty-box">No follow-ups in this view.</div>';
-          return;
-        }
-        el.innerHTML = list.map(function (f) {
-          var di = dueInfo(f.dueDate);
-          var btns = IS_VIEWER ? '' :
-            '<button type="button" class="btn btn-sm ' + (f.done ? 'btn-secondary' : 'btn-green-soft') + ' admin-only" onclick="toggleFuDone(\'' + esc(f.id) + '\')">' + (f.done ? 'Reopen' : 'Done') + '</button>' +
-            '<button type="button" class="act-btn act-del admin-only" onclick="deleteFu(\'' + esc(f.id) + '\')">Delete</button>';
-          return (
-            '<div class="fu-row" style="' + (f.done ? 'opacity:0.65;background:#F8FAFC;' : '') + '">' +
-              '<div class="fu-left">' + prioPill(f.priority) +
-                '<div style="min-width:0;"><div class="fu-title" style="' + (f.done ? 'text-decoration:line-through;' : '') + '">' + esc(f.company) + '</div><div class="fu-task" style="' + (f.done ? 'text-decoration:line-through;' : '') + '">' + esc(f.task) + '</div></div>' +
-              '</div>' +
-              '<div class="fu-right"><span class="' + di.c + '">' + esc(di.t) + '</span>' + btns + '</div>' +
-            '</div>'
-          );
-        }).join('');
-      }
-
-      function renderReports() {
-        var opps = getFilteredOpps();
-        var grand = opps.reduce(function (a, b) { return a + b.value; }, 0);
-        document.getElementById('reportStageTbody').innerHTML = STAGES.map(function (st) {
-          var items = opps.filter(function (o) { return o.stage === st.name; });
-          var val = items.reduce(function (a, b) { return a + b.value; }, 0);
-          var pct = grand > 0 ? Math.round((val / grand) * 100) : 0;
-          return '<tr><td><span class="stage-badge" style="background:' + st.color + ';">' + esc(st.name) + '</span></td><td class="r b">' + items.length + '</td><td class="r b nw">' + fmtL(val) + '</td><td class="r muted b">' + pct + '%</td></tr>';
-        }).join('');
-
-        var execMap = {};
-        state.leadsPool.forEach(function (l) {
-          var ex = l.assignedTo || 'Unassigned';
-          if (!execMap[ex]) execMap[ex] = { count: 0, val: 0 };
-          execMap[ex].count += 1;
-          execMap[ex].val += Number(l.amount) || 0;
-        });
-        var exKeys = Object.keys(execMap).sort();
-        var exTb = document.getElementById('reportExecTbody');
-        if (!exKeys.length) {
-          exTb.innerHTML = '<tr><td colspan="3" style="text-align:center;padding:24px;color:#64748B;">No leads assigned in Leads Pool yet.</td></tr>';
-        } else {
-          exTb.innerHTML = exKeys.map(function (k) {
-            return '<tr><td class="b">' + esc(k) + '</td><td class="r b">' + execMap[k].count + '</td><td class="r b nw">' + fmtL(execMap[k].val) + '</td></tr>';
-          }).join('');
-        }
-      }
-
-      function renderLeadsPool() {
-        var execSet = {};
-        state.leadsPool.forEach(function (l) { if (l.assignedTo) execSet[l.assignedTo] = true; });
-        var execs = Object.keys(execSet).sort();
-
-        var dl = document.getElementById('execDatalist');
-        if (dl) dl.innerHTML = execs.map(function (e) { return '<option value="' + esc(e) + '"></option>'; }).join('');
-
-        var sel = document.getElementById('lpExecFilter');
-        var curEx = sel.value || 'All';
-        sel.innerHTML = '<option value="All">All Executives</option>' +
-          execs.map(function (e) { return '<option value="' + esc(e) + '"' + (e === curEx ? ' selected' : '') + '>' + esc(e) + '</option>'; }).join('');
-
-        var q = (document.getElementById('lpSearch').value || '').trim().toLowerCase();
-        var exF = sel.value;
-        var list = state.leadsPool.filter(function (l) {
-          if (exF !== 'All' && l.assignedTo !== exF) return false;
+        var filtered = all.filter(function (p) {
+          if (catF !== 'All' && p.category !== catF) return false;
+          if (cityF !== 'All' && p.city !== cityF) return false;
+          if (stF !== 'All' && p.status !== stF) return false;
           if (q) {
-            var hay = (l.company + ' ' + l.contactName + ' ' + l.contactNumber + ' ' + l.sector + ' ' + l.assignedTo + ' ' + l.notes).toLowerCase();
+            var hay = (p.company + ' ' + p.city + ' ' + p.category + ' ' + p.contact + ' ' + p.phone + ' ' + p.email + ' ' + p.bizType + ' ' + p.notes).toLowerCase();
             if (hay.indexOf(q) === -1) return false;
           }
           return true;
         });
 
-        var totalVal = state.leadsPool.reduce(function (a, b) { return a + (Number(b.amount) || 0); }, 0);
-        document.getElementById('lpCount').textContent = state.leadsPool.length;
-        document.getElementById('lpValue').textContent = fmtL(totalVal);
-        document.getElementById('lpExecs').textContent = execs.length;
+        var totalPages = Math.max(1, Math.ceil(filtered.length / PARTNER_PAGE_SIZE));
+        if (partnerPage > totalPages) partnerPage = totalPages;
+        var startIdx = (partnerPage - 1) * PARTNER_PAGE_SIZE;
+        var pageItems = filtered.slice(startIdx, startIdx + PARTNER_PAGE_SIZE);
 
-        var tb = document.getElementById('leadsPoolTbody');
-        if (!list.length) {
-          tb.innerHTML = '<tr><td colspan="' + (IS_VIEWER ? 8 : 9) + '" style="text-align:center;padding:30px;color:#64748B;">No forwarded leads found.</td></tr>';
+        var tb = document.getElementById('partnersTbody');
+        if (!pageItems.length) {
+          tb.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:30px;color:#64748B;">No partners found. Click "📥 Import Excel (.xlsx)" or "+ Add Partner" to get started.</td></tr>';
+          document.getElementById('partnersPager').classList.add('hidden');
           return;
         }
-        tb.innerHTML = list.map(function (l, i) {
-          var cName = l.contactName ? '<span class="b" style="font-weight:600;">' + esc(l.contactName) + '</span>' : '<span class="muted">—</span>';
-          var cleanTel = String(l.contactNumber || '').replace(/[^\d+]/g, '');
-          var cNum = l.contactNumber
-            ? '<a class="phone-link" href="tel:' + esc(cleanTel) + '">📞 ' + esc(l.contactNumber) + '</a>'
-            : '<span class="muted">—</span>';
-          var actTd = IS_VIEWER ? '' :
-            '<td class="r nw admin-only"><button type="button" class="act-btn act-edit" onclick="openEditLeadModal(\'' + esc(l.id) + '\')">Edit</button><button type="button" class="act-btn act-del" onclick="deleteLead(\'' + esc(l.id) + '\')">Delete</button></td>';
+
+        tb.innerHTML = pageItems.map(function (p, i) {
+          var links = '';
+          if (p.website) {
+            var wUrl = /^https?:\/\//i.test(p.website) ? p.website : 'https://' + p.website;
+            links += '<a class="icon-link" href="' + esc(wUrl) + '" target="_blank" rel="noopener" title="Website">🌐</a>';
+          }
+          if (p.linkedin) {
+            var lUrl = /^https?:\/\//i.test(p.linkedin) ? p.linkedin : 'https://' + p.linkedin;
+            links += '<a class="icon-link" href="' + esc(lUrl) + '" target="_blank" rel="noopener" title="LinkedIn">🔗</a>';
+          }
+          var subLine = [p.bizType, p.notes].filter(Boolean).join(' • ');
+          var phoneHtml = p.phone ? '<div><a class="phone-link" href="tel:' + esc(p.phone.replace(/[^\d+]/g, '')) + '">📞 ' + esc(p.phone) + '</a></div>' : '';
+          var emailHtml = p.email ? '<div><a class="phone-link" style="color:#475569;font-size:12px;" href="mailto:' + esc(p.email) + '">✉️ ' + esc(p.email) + '</a></div>' : '';
+          var stOpts = PARTNER_STATUSES.map(function (s) {
+            return '<option value="' + esc(s) + '"' + (s === p.status ? ' selected' : '') + '>' + esc(s) + '</option>';
+          }).join('');
+
+          return (
+            '<tr>' +
+              '<td class="muted b">' + (startIdx + i + 1) + '</td>' +
+              '<td><div><span class="b">' + esc(p.company) + '</span>' + (links ? '<span class="partner-links">' + links + '</span>' : '') + '</div>' +
+                (subLine ? '<div class="muted">' + esc(subLine.slice(0, 90)) + '</div>' : '') + '</td>' +
+              '<td><div class="b" style="font-size:12.5px;">' + esc(p.city || '—') + '</div><span class="pill pill-sector" style="margin-top:3px;">' + esc(p.category || 'General') + '</span></td>' +
+              '<td>' + esc(p.contact || '—') + '</td>' +
+              '<td class="nw">' + (phoneHtml || emailHtml ? phoneHtml + emailHtml : '<span class="muted">—</span>') + '</td>' +
+              '<td><select class="st-select ' + getStatusClass(p.status) + '" onchange="updatePartnerStatus(\'' + esc(p.id) + '\',this.value)">' + stOpts + '</select></td>' +
+              '<td class="r nw">' +
+                '<button type="button" class="act-btn act-edit" onclick="promotePartnerToDeal(\'' + esc(p.id) + '\')" title="Create Opportunity">→ Deal</button>' +
+                '<button type="button" class="act-btn act-edit" style="color:#047857;" onclick="promotePartnerToLeadPool(\'' + esc(p.id) + '\')" title="Send to Leads Pool">→ Pool</button>' +
+                '<button type="button" class="act-btn act-edit" onclick="openEditPartnerModal(\'' + esc(p.id) + '\')">Edit</button>' +
+                '<button type="button" class="act-btn act-del" onclick="deletePartner(\'' + esc(p.id) + '\')">Delete</button>' +
+              '</td>' +
+            '</tr>'
+          );
+        }).join('');
+
+        var pager = document.getElementById('partnersPager');
+        pager.classList.remove('hidden');
+        document.getElementById('partnersPagerInfo').textContent =
+          'Showing ' + (startIdx + 1) + '–' + Math.min(startIdx + PARTNER_PAGE_SIZE, filtered.length) + ' of ' + filtered.length + ' partners (Page ' + partnerPage + ' of ' + totalPages + ')';
+        document.getElementById('pdPrevBtn').disabled = partnerPage <= 1;
+        document.getElementById('pdNextBtn').disabled = partnerPage >= totalPages;
+      }
+
+      function changePartnerPage(delta) {
+        partnerPage = Math.max(1, partnerPage + delta);
+        renderPartners();
+      }
+
+      function updatePartnerStatus(id, val) {
+        if (IS_VIEWER) return;
+        var p = partnerState.partners.find(function (x) { return x.id === id; });
+        if (p) { p.status = val; savePartnersToSupabase(); toast('Partner status updated'); }
+      }
+
+      function openPartnerModal() {
+        if (IS_VIEWER) return;
+        var f = document.getElementById('partnerForm');
+        if (f) f.reset();
+        document.getElementById('pdEditId').value = '';
+        document.getElementById('partnerModalTitle').textContent = 'Add Partner';
+        openModal('partnerModal');
+      }
+
+      function openEditPartnerModal(id) {
+        if (IS_VIEWER) return;
+        var p = partnerState.partners.find(function (x) { return x.id === id; });
+        if (!p) return;
+        document.getElementById('pdEditId').value = p.id;
+        document.getElementById('partnerModalTitle').textContent = 'Edit Partner';
+        document.getElementById('pdCompany').value = p.company || '';
+        document.getElementById('pdCity').value = p.city || '';
+        document.getElementById('pdCategory').value = p.category || '';
+        document.getElementById('pdContact').value = p.contact || '';
+        document.getElementById('pdBizType').value = p.bizType || '';
+        document.getElementById('pdPhone').value = p.phone || '';
+        document.getElementById('pdEmail').value = p.email || '';
+        document.getElementById('pdWebsite').value = p.website || '';
+        document.getElementById('pdLinkedin').value = p.linkedin || '';
+        document.getElementById('pdStatus').value = p.status || 'New / Not Contacted';
+        document.getElementById('pdNotes').value = p.notes || '';
+        openModal('partnerModal');
+      }
+
+      function savePartner(e) {
+        e.preventDefault();
+        if (IS_VIEWER) return;
+        var id = document.getElementById('pdEditId').value;
+        var rec = {
+          id: id || uid(),
+          company: document.getElementById('pdCompany').value.trim(),
+          city: document.getElementById('pdCity').value.trim(),
+          category: document.getElementById('pdCategory').value.trim() || 'Manual Entry',
+          contact: document.getElementById('pdContact').value.trim(),
+          bizType: document.getElementById('pdBizType').value.trim(),
+          phone: document.getElementById('pdPhone').value.trim(),
+          email: document.getElementById('pdEmail').value.trim(),
+          website: document.getElementById('pdWebsite').value.trim(),
+          linkedin: document.getElementById('pdLinkedin').value.trim(),
+          status: document.getElementById('pdStatus').value,
+          notes: document.getElementById('pdNotes').value.trim()
+        };
+        if (!rec.company) return;
+        if (id) {
+          var idx = partnerState.partners.findIndex(function (x) { return x.id === id; });
+          if (idx >= 0) partnerState.partners[idx] = rec;
+        } else {
+          partnerState.partners.unshift(rec);
+        }
+        closeModal('partnerModal');
+        savePartnersToSupabase();
+        toast(id ? 'Partner updated' : 'Partner added');
+      }
+
+      function deletePartner(id) {
+        if (IS_VIEWER) return;
+        partnerState.partners = partnerState.partners.filter(function (x) { return x.id !== id; });
+        savePartnersToSupabase();
+        toast('Partner deleted');
+      }
+
+      function promotePartnerToDeal(id) {
+        if (IS_VIEWER) return;
+        var p = partnerState.partners.find(function (x) { return x.id === id; });
+        if (!p) return;
+        openOppModal();
+        document.getElementById('oppCompany').value = p.company;
+        document.getElementById('oppTitle').value = (p.bizType ? p.bizType + ' — ' : '') + 'LED Display Requirement';
+        document.getElementById('oppStage').value = 'Marketing Qualified Lead';
+      }
+
+      function promotePartnerToLeadPool(id) {
+        if (IS_VIEWER) return;
+        var p = partnerState.partners.find(function (x) { return x.id === id; });
+        if (!p) return;
+        openLeadModal();
+        document.getElementById('leadCompany').value = p.company + (p.city ? ', ' + p.city : '');
+        document.getElementById('leadContactName').value = p.contact || '';
+        document.getElementById('leadContactNumber').value = p.phone || '';
+        document.getElementById('leadSector').value = p.bizType || 'AV Integrator';
+        document.getElementById('leadNotes').value = p.notes || '';
+      }
+
+      // Partner Meetings Sub-tab
+      function renderPartnerMeetings() {
+        var q = (document.getElementById('pmSearch').value || '').trim().toLowerCase();
+        var tf = document.getElementById('pmTypeFilter').value;
+        var list = partnerState.partnerMeetings.filter(function (m) {
+          if (tf !== 'All' && m.type !== tf) return false;
+          if (q && (m.person + ' ' + m.company + ' ' + m.notes + ' ' + m.date).toLowerCase().indexOf(q) === -1) return false;
+          return true;
+        });
+        var tb = document.getElementById('partnerMeetingsTbody');
+        if (!list.length) {
+          tb.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:30px;color:#64748B;">No partner meetings recorded yet.</td></tr>';
+          return;
+        }
+        tb.innerHTML = list.map(function (m, i) {
+          var badge = m.type === 'Completed'
+            ? '<span class="pill" style="background:#DCFCE7;color:#166534;">Completed</span>'
+            : '<span class="pill" style="background:#FEF3C7;color:#92400E;">Pipeline</span>';
           return (
             '<tr>' +
               '<td class="muted b">' + (i + 1) + '</td>' +
-              '<td class="nw muted b">' + esc(l.date) + '</td>' +
-              '<td><div class="b">' + esc(l.company) + '</div>' + (l.notes ? '<div class="muted">' + esc(l.notes) + '</div>' : '') + '</td>' +
-              '<td class="nw">' + cName + '</td>' +
-              '<td class="nw">' + cNum + '</td>' +
-              '<td><span class="pill pill-sector">' + esc(l.sector) + '</span></td>' +
-              '<td><span class="pill pill-exec">' + esc(l.assignedTo) + '</span></td>' +
-              '<td class="r b nw">' + fmtL(l.amount) + '</td>' +
-              actTd +
+              '<td>' + badge + '</td>' +
+              '<td class="nw muted b">' + esc(m.date || '—') + '</td>' +
+              '<td class="b">' + esc(m.person || '—') + '</td>' +
+              '<td class="b">' + esc(m.company || '—') + '</td>' +
+              '<td class="muted">' + esc(m.notes || '—') + '</td>' +
+              '<td class="r nw">' +
+                '<button type="button" class="act-btn act-edit" onclick="openEditMeetingModal(\'' + esc(m.id) + '\')">Edit</button>' +
+                '<button type="button" class="act-btn act-del" onclick="deletePartnerMeeting(\'' + esc(m.id) + '\')">Delete</button>' +
+              '</td>' +
             '</tr>'
           );
         }).join('');
       }
 
-      // =========================================================================
-      // 8. CRUD HANDLERS (Strictly Guarded Against Viewer Mode)
-      // =========================================================================
-      function jumpStage(stageName) {
-        document.getElementById('oppStageFilter').value = stageName;
-        switchTab('opportunities');
-      }
-
-      function ensureCompanyExists(name, contact, industry) {
-        if (!name) return;
-        var exists = state.companies.some(function (c) { return c.name.toLowerCase() === name.toLowerCase(); });
-        if (!exists) {
-          state.companies.unshift({ id: uid(), name: name, contact: contact || 'Primary Contact', industry: industry || 'LED Display Client' });
-        }
-      }
-
-      function openOppModal() {
+      function openMeetingModal() {
         if (IS_VIEWER) return;
-        document.getElementById('oppForm').reset();
-        document.getElementById('oppEditId').value = '';
-        document.getElementById('oppModalTitle').textContent = 'Add Opportunity';
-        document.getElementById('oppDate').value = isoDate(new Date());
-        openModal('oppModal');
+        var f = document.getElementById('meetingForm');
+        if (f) f.reset();
+        document.getElementById('pmEditId').value = '';
+        document.getElementById('meetingModalTitle').textContent = 'Add Partner Meeting';
+        document.getElementById('pmDate').value = isoDate(new Date());
+        openModal('meetingModal');
       }
 
-      function openEditOppModal(id) {
+      function openEditMeetingModal(id) {
         if (IS_VIEWER) return;
-        var o = state.opportunities.find(function (x) { return x.id === id; });
-        if (!o) return;
-        document.getElementById('oppEditId').value = o.id;
-        document.getElementById('oppModalTitle').textContent = 'Edit Opportunity';
-        document.getElementById('oppCompany').value = o.company;
-        document.getElementById('oppTitle').value = o.title;
-        document.getElementById('oppValue').value = o.value;
-        document.getElementById('oppQuoteNo').value = o.quoteNo || '';
-        document.getElementById('oppDate').value = o.date;
-        document.getElementById('oppStage').value = o.stage;
-        openModal('oppModal');
+        var m = partnerState.partnerMeetings.find(function (x) { return x.id === id; });
+        if (!m) return;
+        document.getElementById('pmEditId').value = m.id;
+        document.getElementById('meetingModalTitle').textContent = 'Edit Partner Meeting';
+        document.getElementById('pmType').value = m.type || 'Pipeline';
+        document.getElementById('pmDate').value = /^\d{4}-\d{2}-\d{2}$/.test(m.date || '') ? m.date : '';
+        document.getElementById('pmPerson').value = m.person || '';
+        document.getElementById('pmCompany').value = m.company || '';
+        document.getElementById('pmNotes').value = m.notes || '';
+        openModal('meetingModal');
       }
 
-      function saveOpportunity(e) {
+      function savePartnerMeeting(e) {
         e.preventDefault();
         if (IS_VIEWER) return;
-        var id = document.getElementById('oppEditId').value;
-        var comp = document.getElementById('oppCompany').value.trim();
-        var title = document.getElementById('oppTitle').value.trim();
-        var val = parseFloat(document.getElementById('oppValue').value) || 0;
-        var qno = document.getElementById('oppQuoteNo').value.trim();
-        var dt = document.getElementById('oppDate').value || isoDate(new Date());
-        var st = document.getElementById('oppStage').value;
-        if (!comp || !title) return;
-
-        ensureCompanyExists(comp);
-        if (id) {
-          var o = state.opportunities.find(function (x) { return x.id === id; });
-          if (o) { o.company = comp; o.title = title; o.value = val; o.quoteNo = qno; o.date = dt; o.stage = st; }
-        } else {
-          state.opportunities.unshift({ id: uid(), company: comp, title: title, value: val, quoteNo: qno, date: dt, stage: st });
-        }
-        closeModal('oppModal');
-        saveToSupabase(false);
-        toast(id ? 'Opportunity updated' : 'Opportunity added');
-      }
-
-      function updateOppStage(id, st) {
-        if (IS_VIEWER) return;
-        var o = state.opportunities.find(function (x) { return x.id === id; });
-        if (o) { o.stage = st; saveToSupabase(false); toast('Stage updated'); }
-      }
-
-      function deleteOpp(id) {
-        if (IS_VIEWER) return;
-        state.opportunities = state.opportunities.filter(function (x) { return x.id !== id; });
-        saveToSupabase(false);
-        toast('Opportunity deleted');
-      }
-
-      function openCompanyModal() {
-        if (IS_VIEWER) return;
-        document.getElementById('companyForm').reset();
-        openModal('companyModal');
-      }
-
-      function saveCompany(e) {
-        e.preventDefault();
-        if (IS_VIEWER) return;
-        var name = document.getElementById('compName').value.trim();
-        if (!name) return;
-        state.companies.unshift({
-          id: uid(),
-          name: name,
-          contact: document.getElementById('compContact').value.trim() || '—',
-          industry: document.getElementById('compIndustry').value.trim() || 'General'
-        });
-        closeModal('companyModal');
-        saveToSupabase(false);
-        toast('Company added');
-      }
-
-      function deleteCompany(id) {
-        if (IS_VIEWER) return;
-        state.companies = state.companies.filter(function (x) { return x.id !== id; });
-        saveToSupabase(false);
-        toast('Company deleted');
-      }
-
-      function openFollowupModal() {
-        if (IS_VIEWER) return;
-        document.getElementById('followupForm').reset();
-        document.getElementById('fuDueDate').value = isoDate(new Date());
-        openModal('followupModal');
-      }
-
-      function saveFollowup(e) {
-        e.preventDefault();
-        if (IS_VIEWER) return;
-        var c = document.getElementById('fuCompany').value.trim();
-        var t = document.getElementById('fuTask').value.trim();
-        if (!c || !t) return;
-        state.followUps.unshift({
-          id: uid(),
-          company: c,
-          task: t,
-          dueDate: document.getElementById('fuDueDate').value || isoDate(new Date()),
-          priority: document.getElementById('fuPriority').value,
-          done: false
-        });
-        closeModal('followupModal');
-        saveToSupabase(false);
-        toast('Follow-up added');
-      }
-
-      function toggleFuDone(id) {
-        if (IS_VIEWER) return;
-        var f = state.followUps.find(function (x) { return x.id === id; });
-        if (f) { f.done = !f.done; saveToSupabase(false); toast(f.done ? 'Marked Done' : 'Reopened'); }
-      }
-
-      function deleteFu(id) {
-        if (IS_VIEWER) return;
-        state.followUps = state.followUps.filter(function (x) { return x.id !== id; });
-        saveToSupabase(false);
-        toast('Follow-up deleted');
-      }
-
-      function openLeadModal() {
-        if (IS_VIEWER) return;
-        document.getElementById('leadForm').reset();
-        document.getElementById('leadEditId').value = '';
-        document.getElementById('leadModalTitle').textContent = 'Add Lead to Pool';
-        document.getElementById('leadDate').value = isoDate(new Date());
-        openModal('leadModal');
-      }
-
-      function openEditLeadModal(id) {
-        if (IS_VIEWER) return;
-        var l = state.leadsPool.find(function (x) { return x.id === id; });
-        if (!l) return;
-        document.getElementById('leadEditId').value = l.id;
-        document.getElementById('leadModalTitle').textContent = 'Edit Lead';
-        document.getElementById('leadDate').value = l.date;
-        document.getElementById('leadExec').value = l.assignedTo;
-        document.getElementById('leadCompany').value = l.company;
-        document.getElementById('leadContactName').value = l.contactName || '';
-        document.getElementById('leadContactNumber').value = l.contactNumber || '';
-        document.getElementById('leadSector').value = l.sector;
-        document.getElementById('leadAmount').value = l.amount || '';
-        document.getElementById('leadNotes').value = l.notes || '';
-        openModal('leadModal');
-      }
-
-      function saveLead(e) {
-        e.preventDefault();
-        if (IS_VIEWER) return;
-        var id = document.getElementById('leadEditId').value;
+        var id = document.getElementById('pmEditId').value;
         var rec = {
           id: id || uid(),
-          date: document.getElementById('leadDate').value || isoDate(new Date()),
-          assignedTo: document.getElementById('leadExec').value.trim() || 'Unassigned',
-          company: document.getElementById('leadCompany').value.trim(),
-          contactName: document.getElementById('leadContactName').value.trim(),
-          contactNumber: document.getElementById('leadContactNumber').value.trim(),
-          sector: document.getElementById('leadSector').value.trim() || 'General',
-          amount: parseFloat(document.getElementById('leadAmount').value) || 0,
-          notes: document.getElementById('leadNotes').value.trim()
+          type: document.getElementById('pmType').value,
+          date: document.getElementById('pmDate').value || '',
+          person: document.getElementById('pmPerson').value.trim(),
+          company: document.getElementById('pmCompany').value.trim(),
+          notes: document.getElementById('pmNotes').value.trim()
         };
-        if (!rec.company) return;
+        if (!rec.company && !rec.person) return;
         if (id) {
-          var idx = state.leadsPool.findIndex(function (x) { return x.id === id; });
-          if (idx >= 0) state.leadsPool[idx] = rec;
+          var idx = partnerState.partnerMeetings.findIndex(function (x) { return x.id === id; });
+          if (idx >= 0) partnerState.partnerMeetings[idx] = rec;
         } else {
-          state.leadsPool.unshift(rec);
+          partnerState.partnerMeetings.unshift(rec);
         }
-        closeModal('leadModal');
-        saveToSupabase(false);
-        toast(id ? 'Lead updated' : 'Lead added to pool');
+        closeModal('meetingModal');
+        savePartnersToSupabase();
+        toast(id ? 'Meeting updated' : 'Meeting added');
       }
 
-      function deleteLead(id) {
+      function deletePartnerMeeting(id) {
         if (IS_VIEWER) return;
-        state.leadsPool = state.leadsPool.filter(function (x) { return x.id !== id; });
-        saveToSupabase(false);
-        toast('Lead removed');
+        partnerState.partnerMeetings = partnerState.partnerMeetings.filter(function (x) { return x.id !== id; });
+        savePartnersToSupabase();
+        toast('Meeting deleted');
       }
 
-      function exportJsonBackup() {
-        if (IS_VIEWER) return;
-        var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-        var a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'vertaxis-sales-backup-' + isoDate(new Date()) + '.json';
-        a.click();
-        URL.revokeObjectURL(a.href);
-        toast('JSON backup downloaded');
-      }
-
-      function confirmClearAll() {
-        if (IS_VIEWER) return;
-        state = emptyState(state.settings.pin, state.settings.viewerPin);
-        closeModal('clearConfirmModal');
-        saveToSupabase(false);
-        toast('All dashboard data reset to zero');
-      }
-
-      // =========================================================================
-      // 9. SMART 3-TIER PDF QUOTATION AUTO-IMPORT (Lazy PDF.js 3.11.174)
-      // =========================================================================
-      var pdfJsLoaded = false;
-      function loadPdfJs() {
+      // Lazy-Loaded SheetJS Excel Importer tuned to Vertaxis.xlsx
+      var xlsxLoaded = false;
+      function loadSheetJs() {
         return new Promise(function (resolve, reject) {
-          if (pdfJsLoaded && window.pdfjsLib) { resolve(window.pdfjsLib); return; }
+          if (xlsxLoaded && window.XLSX) { resolve(window.XLSX); return; }
           var s = document.createElement('script');
-          s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-          s.onload = function () {
-            pdfJsLoaded = true;
-            window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-            resolve(window.pdfjsLib);
-          };
-          s.onerror = function () { reject(new Error('Failed to load PDF.js library')); };
+          s.src = 'https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js';
+          s.onload = function () { xlsxLoaded = true; resolve(window.XLSX); };
+          s.onerror = function () { reject(new Error('Failed to load SheetJS library')); };
           document.head.appendChild(s);
         });
       }
 
-      function triggerPdfUpload() {
+      function triggerExcelUpload() {
         if (IS_VIEWER) return;
-        var inp = document.getElementById('pdfFileInput');
+        var inp = document.getElementById('excelFileInput');
         inp.value = '';
         inp.click();
       }
 
-      function parseIndianNum(str) {
-        var cleaned = String(str || '').replace(/[₹,\s]/g, '');
-        if (!/^\d+(\.\d{1,2})?$/.test(cleaned)) return 0;
-        return parseFloat(cleaned) || 0;
+      function inferCityFromTab(tabName) {
+        var t = String(tabName || '').toLowerCase();
+        if (t.indexOf('pune') >= 0) return 'Pune';
+        if (t.indexOf('mumbai') >= 0) return 'Mumbai';
+        if (t.indexOf('nashik') >= 0) return 'Nashik';
+        if (t.indexOf('nagpur') >= 0) return 'Nagpur';
+        if (t.indexOf('ahmedabad') >= 0) return 'Ahmedabad';
+        if (t.indexOf('goa') >= 0) return 'Goa';
+        return '';
       }
 
-      function parseDateStr(str) {
-        var m = String(str || '').match(/(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})/);
-        if (!m) return isoDate(new Date());
-        var d = m[1].padStart(2, '0'), mo = m[2].padStart(2, '0');
-        var y = m[3].length === 2 ? '20' + m[3] : m[3];
-        return y + '-' + mo + '-' + d;
+      function extractEmailPhoneStatus(cells) {
+        var email = '', phones = [], statusRaw = '';
+        cells.forEach(function (c) {
+          var v = String(c || '').trim();
+          if (!v) return;
+          if (/@/.test(v) && !email) { email = v; return; }
+          var ph = v.match(/(?:\+91[\s-]?)?(?:0)?[6-9]\d{4}[\s-]?\d{5}/g);
+          if (ph) { phones.push(ph.join(' / ')); return; }
+          if (!statusRaw) statusRaw = v;
+        });
+        return { email: email, phone: phones.join(' / '), statusRaw: statusRaw };
       }
 
-      async function handlePdfFile(e) {
+      async function handleExcelFile(e) {
         if (IS_VIEWER) return;
         var file = e.target.files && e.target.files[0];
         if (!file) return;
-        toast('Reading PDF quotation...');
+        toast('Scanning Excel workbook...');
         try {
-          var lib = await loadPdfJs();
+          var XLSX = await loadSheetJs();
           var buf = await file.arrayBuffer();
-          var pdf = await lib.getDocument({ data: buf, isEvalSupported: false }).promise;
-          var page = await pdf.getPage(1);
-          var tc = await page.getTextContent();
+          var wb = XLSX.read(buf, { type: 'array' });
 
-          // Group items by Y coordinate into visual rows
-          var rawItems = tc.items.filter(function (it) { return it.str && it.str.trim(); }).map(function (it) {
-            return { str: it.str.trim(), x: Math.round(it.transform[4]), y: Math.round(it.transform[5]) };
-          });
-          rawItems.sort(function (a, b) { return Math.abs(b.y - a.y) > 4 ? b.y - a.y : a.x - b.x; });
+          excelParsedCache = [];
+          var skipDefaults = ['lead tracker - customers', 'influencers', 'sheet17', 'do not delete'];
 
-          var rows = [];
-          rawItems.forEach(function (it) {
-            var last = rows[rows.length - 1];
-            if (last && Math.abs(last.y - it.y) <= 5) {
-              last.items.push(it);
-            } else {
-              rows.push({ y: it.y, items: [it] });
-            }
-          });
-          rows.forEach(function (r) {
-            r.items.sort(function (a, b) { return a.x - b.x; });
-            r.text = r.items.map(function (i) { return i.str; }).join(' ');
-          });
+          wb.SheetNames.forEach(function (sheetName) {
+            var cleanTab = sheetName.trim();
+            var lowTab = cleanTab.toLowerCase();
+            var ws = wb.Sheets[sheetName];
+            var rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+            if (!rows.length) return;
 
-          var fullText = rows.map(function (r) { return r.text; }).join('\n');
+            var target = 'partners';
+            var checked = skipDefaults.indexOf(lowTab) === -1;
+            var records = [];
 
-          // Metadata extraction
-          var qNoMatch = fullText.match(/Quotation\s*No\.?\s*:?\s*([A-Z0-9][A-Z0-9/_-]{3,28})/i);
-          var quoteNo = qNoMatch ? qNoMatch[1].trim() : '';
-
-          var qDateMatch = fullText.match(/(?:Quotation\s*)?Date\s*:?\s*(\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4})/i);
-          var quoteDate = qDateMatch ? parseDateStr(qDateMatch[1]) : isoDate(new Date());
-
-          var contactMatch = fullText.match(/Kind\s*Attention\s*:?\s*([^\n]+)/i);
-          var contact = contactMatch ? contactMatch[1].replace(/Quotation.*$/i, '').trim() : '';
-
-          var company = '';
-          var toIdx = rows.findIndex(function (r) { return /\bTo\s*,?\b/i.test(r.text); });
-          if (toIdx >= 0 && rows[toIdx + 1]) {
-            company = rows[toIdx + 1].text.replace(/Quotation.*$/i, '').replace(/Kind\s*Attention.*$/i, '').trim();
-          }
-          if (!company) company = file.name.replace(/\.pdf$/i, '').split('_')[0].trim();
-
-          var pitchM = fullText.match(/Pitch\s*([0-9.]+)|P([0-9.]+)\s*(?:LED|Outdoor|Indoor)/i);
-          var pitch = pitchM ? 'Pitch ' + (pitchM[1] || pitchM[2]) : '';
-          var appType = /Indoor/i.test(fullText) ? 'Indoor' : (/Outdoor/i.test(fullText) ? 'Outdoor' : '');
-          var sizeM = fullText.match(/(\d+\s*Feet\s*[xX×]\s*\d+\s*Feet|\d{3,4}\s*mm\s*[xX×]\s*\d{3,4}\s*mm)/i);
-          var title = [pitch, appType, 'LED Display', sizeM ? '(' + sizeM[1] + ')' : ''].filter(Boolean).join(' ');
-
-          // 3-Tier Pricing Extraction
-          var tierLabel = 'Tier 1: Grand Total Matched';
-          var baseInr = 0;
-          pdfItemsCache = [];
-
-          // Tier 1: Bottom-up Grand Total / standalone Total row (ignoring header TOTAL SQ FT / TOTAL AMOUNT)
-          for (var i = rows.length - 1; i >= 0; i--) {
-            var rt = rows[i].text;
-            if (/TOTAL\s+SQ|TOTAL\s+AMOUNT|PER\s+SQ/i.test(rt)) continue;
-            if (/(?:Grand\s*|Net\s*)?\bTotal\b/i.test(rt)) {
-              var nums = rt.match(/\d{1,3}(?:,\d{2,3})+(?:\.\d{1,2})?|\b\d{5,8}\b/g);
-              if (nums && nums.length) {
-                var candidate = parseIndianNum(nums[nums.length - 1]);
-                if (candidate >= 5000 && candidate <= 50000000) {
-                  baseInr = candidate;
-                  break;
+            if (lowTab === 'generated mql') {
+              target = 'opportunities';
+              var hdrIdx = rows.findIndex(function (r) { return r.some(function (c) { return /^company$/i.test(String(c).trim()); }); });
+              if (hdrIdx >= 0) {
+                var hdrs = rows[hdrIdx].map(function (h) { return String(h).trim().toLowerCase(); });
+                var iComp = hdrs.indexOf('company'), iAmt = hdrs.indexOf('amount'), iSt = hdrs.indexOf('status'), iUse = hdrs.indexOf('use case'), iType = hdrs.indexOf('type');
+                for (var r = hdrIdx + 1; r < rows.length; r++) {
+                  var row = rows[r];
+                  var comp = String(row[iComp] || '').trim();
+                  if (!comp) continue;
+                  var rawAmt = parseIndianNum(row[iAmt]);
+                  var valL = rawAmt > 1000 ? +(rawAmt / 100000).toFixed(2) : rawAmt;
+                  var stRaw = String(row[iSt] || '').trim();
+                  var stage = /quot/i.test(stRaw) ? 'Quotation Sent' : 'Marketing Qualified Lead';
+                  var title = [row[iUse], row[iType] ? '(' + row[iType] + ')' : '', stRaw && !/quot/i.test(stRaw) ? '- ' + stRaw : ''].filter(Boolean).join(' ').trim() || 'LED Display Requirement';
+                  records.push({ company: comp, title: title, value: valL, stage: stage, date: isoDate(new Date()) });
                 }
               }
-            }
-          }
+            } else if (lowTab === 'meetings till date') {
+              target = 'meetings';
+              for (var m = 2; m < rows.length; m++) {
+                var mr = rows[m];
+                // Left table: Completed Meetings (cols 1..4)
+                var lComp = String(mr[2] || mr[1] || '').trim();
+                var lPerson = String(mr[1] || '').trim();
+                if (lComp && !/^company|sr\.|completed/i.test(lComp)) {
+                  records.push({ type: 'Completed', date: String(mr[0] || '').trim(), person: lPerson, company: lComp, notes: String(mr[3] || mr[4] || '').trim() });
+                }
+                // Right table: Pipeline Meetings (cols 6..9)
+                var rComp = String(mr[7] || mr[6] || '').trim();
+                var rPerson = String(mr[6] || '').trim();
+                if (rComp && !/^company|sr\.|pipeline/i.test(rComp)) {
+                  records.push({ type: 'Pipeline', date: String(mr[5] || '').trim(), person: rPerson, company: rComp, notes: String(mr[8] || mr[9] || '').trim() });
+                }
+              }
+            } else if (lowTab === 'signage partners') {
+              var curCity = 'Pune';
+              rows.forEach(function (row) {
+                var nonEmpty = row.map(function (c) { return String(c || '').trim(); }).filter(Boolean);
+                if (!nonEmpty.length) return;
+                if (nonEmpty.length === 1 && /^(ahilyanagar|ahmednagar|nashik|pune|mumbai|nagpur|goa|satara|kolhapur)/i.test(nonEmpty[0])) {
+                  curCity = nonEmpty[0];
+                  return;
+                }
+                if (/^sr\.|company|name/i.test(nonEmpty[0])) return;
+                var comp = nonEmpty[0];
+                if (/^\d+$/.test(comp) && nonEmpty[1]) comp = nonEmpty[1];
+                var eps = extractEmailPhoneStatus(nonEmpty.slice(1));
+                records.push({
+                  company: comp, city: curCity, category: cleanTab,
+                  contact: '', bizType: 'Signage Partner',
+                  phone: eps.phone, email: eps.email, website: '', linkedin: '',
+                  status: normalizeOutreachStatus(eps.statusRaw), notes: eps.statusRaw
+                });
+              });
+            } else if (lowTab === 'partner profile') {
+              var pHdr = rows.findIndex(function (r) { return r.some(function (c) { return /company|partner/i.test(String(c)); }); });
+              var lastRec = null;
+              for (var pr = (pHdr >= 0 ? pHdr + 1 : 1); pr < rows.length; pr++) {
+                var rArr = rows[pr].map(function (c) { return String(c || '').trim(); });
+                if (!rArr.some(Boolean)) continue;
+                var pComp = rArr[1] || rArr[0];
+                if (pComp && !/^\d+$/.test(pComp)) {
+                  var epsP = extractEmailPhoneStatus(rArr.slice(2));
+                  lastRec = {
+                    company: pComp, city: '', category: cleanTab,
+                    contact: rArr[2] || '', bizType: rArr[3] || 'Partner',
+                    phone: epsP.phone, email: epsP.email, website: '', linkedin: '',
+                    status: 'In Discussion', notes: ''
+                  };
+                  records.push(lastRec);
+                } else if (lastRec) {
+                  // Merge sub-row contact into previous company
+                  var sub = rArr.filter(Boolean).join(' / ');
+                  if (sub) lastRec.notes = lastRec.notes ? lastRec.notes + ' | ' + sub : sub;
+                }
+              }
+            } else if (checked) {
+              // Standard City IT-SI & AV / Niche Partner tabs (handles Nashik shifted columns & blank cities)
+              var hIdx = rows.findIndex(function (r) {
+                return r.some(function (c) { return /^(company|exhibitor|name|firm)/i.test(String(c).trim()); });
+              });
+              var defaultCity = inferCityFromTab(cleanTab);
+              if (hIdx >= 0) {
+                var hs = rows[hIdx].map(function (h) { return String(h || '').trim().toLowerCase(); });
+                var colComp = hs.findIndex(function (h) { return /^(company|exhibitor|firm|name)/.test(h); });
+                var colCity = hs.findIndex(function (h) { return /city|location/.test(h); });
+                var colWeb  = hs.findIndex(function (h) { return /website|url/.test(h); });
+                var colEmp  = hs.findIndex(function (h) { return /employee|contact\s*person|owner|director/.test(h); });
+                var colBiz  = hs.findIndex(function (h) { return /business|type|category|supplies|sector/.test(h); });
+                var colLi   = hs.findIndex(function (h) { return /linkedin/.test(h); });
 
-          // Tier 2 & 3: Rightmost TOTAL column coordinate scan if no Grand Total row
-          if (!baseInr) {
-            var headerRow = rows.find(function (r) { return /TOTAL\s*AMOUNT|DESCRIPTION\s+FOR/i.test(r.text); });
-            var minTotalX = 360;
-            if (headerRow) {
-              var totCell = headerRow.items.slice().reverse().find(function (it) { return /TOTAL|AMOUNT/i.test(it.str); });
-              if (totCell) minTotalX = Math.max(280, totCell.x - 45);
-            }
-            var startY = headerRow ? headerRow.y : 700;
-            var stopRow = rows.find(function (r) { return /WHY\s+CHOOSE|TERMS\s*&/i.test(r.text); });
-            var endY = stopRow ? stopRow.y : 80;
+                for (var ri = hIdx + 1; ri < rows.length; ri++) {
+                  var rRow = rows[ri];
+                  var cName = String(rRow[colComp >= 0 ? colComp : 1] || '').trim();
+                  if (!cName || /^\d+$/.test(cName)) continue;
 
-            var hasOptions = false;
-            rows.forEach(function (r) {
-              if (r.y >= startY || r.y <= endY) return;
-              if (/HSN|8531\d{4}|In\s+your\s+Scope|User'?s\s+Scope/i.test(r.text) && !/\d,\d{3}/.test(r.text)) return;
-              var rightItems = r.items.filter(function (it) { return it.x >= minTotalX; });
-              rightItems.forEach(function (it) {
-                var val = parseIndianNum(it.str);
-                if (val >= 2000 && val <= 50000000 && !/^8531\d{4}$/.test(String(val))) {
-                  var desc = r.items.filter(function (x) { return x.x < minTotalX; }).map(function (x) { return x.str; }).join(' ').trim();
-                  var isOpt2 = /Option\s*2/i.test(r.text);
-                  if (/Option\s*[12]/i.test(r.text)) hasOptions = true;
-                  pdfItemsCache.push({
-                    label: desc || 'Line Item',
-                    amount: val,
-                    checked: !isOpt2
+                  var extraCells = [];
+                  for (var ci = 0; ci < rRow.length; ci++) {
+                    if ([colComp, colCity, colWeb, colEmp, colBiz, colLi].indexOf(ci) === -1) {
+                      extraCells.push(rRow[ci]);
+                    }
+                  }
+                  var eps2 = extractEmailPhoneStatus(extraCells);
+                  records.push({
+                    company: cName,
+                    city: (colCity >= 0 && String(rRow[colCity] || '').trim()) || defaultCity,
+                    category: cleanTab,
+                    contact: colEmp >= 0 ? String(rRow[colEmp] || '').trim() : '',
+                    bizType: colBiz >= 0 ? String(rRow[colBiz] || '').trim() : '',
+                    phone: eps2.phone,
+                    email: eps2.email,
+                    website: colWeb >= 0 ? String(rRow[colWeb] || '').trim() : '',
+                    linkedin: colLi >= 0 ? String(rRow[colLi] || '').trim() : '',
+                    status: normalizeOutreachStatus(eps2.statusRaw),
+                    notes: eps2.statusRaw && eps2.statusRaw !== normalizeOutreachStatus(eps2.statusRaw) ? eps2.statusRaw : ''
                   });
                 }
-              });
-            });
-
-            if (pdfItemsCache.length) {
-              tierLabel = hasOptions ? 'Tier 3: Options Detected — Select Below' : 'Tier 2: Smart Column Sum';
-              baseInr = pdfItemsCache.reduce(function (s, it) { return s + (it.checked ? it.amount : 0); }, 0);
-            } else {
-              tierLabel = 'Manual Entry Required (No total detected)';
-            }
-          }
-
-          // Populate Review Modal
-          document.getElementById('qiTierBadge').textContent = tierLabel;
-          document.getElementById('qiFileName').textContent = file.name;
-          document.getElementById('qiCompany').value = company;
-          document.getElementById('qiContact').value = contact;
-          document.getElementById('qiQuoteNo').value = quoteNo;
-          document.getElementById('qiDate').value = quoteDate;
-          document.getElementById('qiTitle').value = title || 'LED Display System';
-          document.getElementById('qiBaseInr').value = Math.round(baseInr);
-          document.getElementById('qiGstToggle').checked = false;
-          document.getElementById('qiAutoFu').checked = true;
-          document.getElementById('qiStage').value = 'Quotation Sent';
-
-          var wrap = document.getElementById('qiItemsWrap');
-          var listEl = document.getElementById('qiItemsList');
-          if (pdfItemsCache.length) {
-            wrap.classList.remove('hidden');
-            listEl.innerHTML = pdfItemsCache.map(function (it, idx) {
-              return (
-                '<label class="line-item-row">' +
-                  '<span style="display:flex;align-items:center;gap:8px;"><input type="checkbox" ' + (it.checked ? 'checked' : '') + ' onchange="togglePdfItem(' + idx + ',this.checked)" /> ' + esc(it.label.slice(0, 65)) + '</span>' +
-                  '<strong>₹' + it.amount.toLocaleString('en-IN') + '</strong>' +
-                '</label>'
-              );
-            }).join('');
-          } else {
-            wrap.classList.add('hidden');
-            listEl.innerHTML = '';
-          }
-
-          recalcQuoteImport();
-          openModal('quoteImportModal');
-        } catch (err) {
-          showError('PDF Import Error: ' + (err.message || err));
-        }
-      }
-
-      function togglePdfItem(idx, checked) {
-        if (!pdfItemsCache[idx]) return;
-        pdfItemsCache[idx].checked = checked;
-        var sum = pdfItemsCache.reduce(function (a, it) { return a + (it.checked ? it.amount : 0); }, 0);
-        document.getElementById('qiBaseInr').value = Math.round(sum);
-        recalcQuoteImport();
-      }
-
-      function recalcQuoteImport() {
-        var base = parseFloat(document.getElementById('qiBaseInr').value) || 0;
-        var gst = document.getElementById('qiGstToggle').checked;
-        var finalInr = gst ? base * 1.18 : base;
-        document.getElementById('qiLakhs').value = (finalInr / 100000).toFixed(2);
-      }
-
-      function confirmQuoteImport(e) {
-        e.preventDefault();
-        if (IS_VIEWER) return;
-        var comp = document.getElementById('qiCompany').value.trim();
-        var contact = document.getElementById('qiContact').value.trim();
-        var qno = document.getElementById('qiQuoteNo').value.trim();
-        var dt = document.getElementById('qiDate').value || isoDate(new Date());
-        var title = document.getElementById('qiTitle').value.trim();
-        var lakhs = parseFloat(document.getElementById('qiLakhs').value) || 0;
-        var st = document.getElementById('qiStage').value;
-        var autoFu = document.getElementById('qiAutoFu').checked;
-        if (!comp) return;
-
-        ensureCompanyExists(comp, contact, 'LED Display Client');
-        state.opportunities.unshift({ id: uid(), company: comp, title: title, value: lakhs, stage: st, date: dt, quoteNo: qno });
-
-        if (autoFu) {
-          var d = new Date(); d.setDate(d.getDate() + 3);
-          state.followUps.unshift({
-            id: uid(),
-            company: comp,
-            task: 'Follow up quotation ' + (qno ? qno + ' ' : '') + 'for ' + title,
-            dueDate: isoDate(d),
-            priority: 'High',
-            done: false
-          });
-        }
-        closeModal('quoteImportModal');
-        saveToSupabase(false);
-        toast('Quotation imported (' + fmtL(lakhs) + ') & dashboard updated');
-      }
-
-      // =========================================================================
-      // 10. WHATSAPP / SNIPPING TOOL LEAD AUTO-IMPORT (Lazy Tesseract.js v5)
-      // =========================================================================
-      var tessLoaded = false;
-      function loadTesseract() {
-        return new Promise(function (resolve, reject) {
-          if (tessLoaded && window.Tesseract) { resolve(window.Tesseract); return; }
-          var s = document.createElement('script');
-          s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
-          s.onload = function () { tessLoaded = true; resolve(window.Tesseract); };
-          s.onerror = function () { reject(new Error('Failed to load Tesseract.js OCR')); };
-          document.head.appendChild(s);
-        });
-      }
-
-      function openWaImportModal() {
-        if (IS_VIEWER) return;
-        document.getElementById('waImportForm').reset();
-        document.getElementById('waDate').value = isoDate(new Date());
-        document.getElementById('waPreviewImg').classList.add('hidden');
-        document.getElementById('waOcrStatus').classList.add('hidden');
-        document.getElementById('waDetectBadge').classList.add('hidden');
-        openModal('waImportModal');
-      }
-
-      function handleWaDrag(e, over) {
-        e.preventDefault();
-        document.getElementById('waDropzone').classList.toggle('dragover', over);
-      }
-
-      function handleWaDrop(e) {
-        e.preventDefault();
-        document.getElementById('waDropzone').classList.remove('dragover');
-        var file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-        if (file && file.type.startsWith('image/')) runWaOcr(file);
-      }
-
-      function handleWaFile(e) {
-        var file = e.target.files && e.target.files[0];
-        if (file) runWaOcr(file);
-      }
-
-      async function runWaOcr(file) {
-        var img = document.getElementById('waPreviewImg');
-        img.src = URL.createObjectURL(file);
-        img.classList.remove('hidden');
-
-        var stWrap = document.getElementById('waOcrStatus');
-        var stLbl = document.getElementById('waOcrLabel');
-        var stBar = document.getElementById('waOcrBar');
-        stWrap.classList.remove('hidden');
-        stLbl.textContent = 'Loading OCR engine...';
-        stBar.style.width = '12%';
-
-        try {
-          var T = await loadTesseract();
-          var res = await T.recognize(file, 'eng', {
-            logger: function (m) {
-              if (m.status === 'recognizing text') {
-                var pct = Math.round((m.progress || 0) * 100);
-                stLbl.textContent = 'Scanning screenshot... ' + pct + '%';
-                stBar.style.width = pct + '%';
               }
             }
+
+            excelParsedCache.push({
+              name: cleanTab,
+              target: target,
+              checked: checked && records.length > 0,
+              records: records
+            });
           });
-          var text = (res && res.data && res.data.text) ? res.data.text.trim() : '';
-          document.getElementById('waRawText').value = text;
-          stLbl.textContent = 'OCR Complete ✓';
-          stBar.style.width = '100%';
-          parseWhatsAppLeadText(text);
+
+          document.getElementById('exFileName').textContent = file.name;
+          var totalRecs = excelParsedCache.reduce(function (a, t) { return a + (t.checked ? t.records.length : 0); }, 0);
+          document.getElementById('exSummaryBadge').textContent = 'Detected ' + excelParsedCache.length + ' tabs (' + totalRecs + ' rows selected)';
+          document.getElementById('exTabsList').innerHTML = excelParsedCache.map(function (t, idx) {
+            var destBadge = t.target === 'opportunities' ? '→ Opportunities' : (t.target === 'meetings' ? '→ Partner Meetings' : '→ Partner Directory');
+            return (
+              '<label class="excel-tab-row">' +
+                '<span style="display:flex;align-items:center;gap:8px;">' +
+                  '<input type="checkbox" ' + (t.checked ? 'checked' : '') + ' onchange="toggleExcelTab(' + idx + ',this.checked)" /> ' +
+                  '<strong>' + esc(t.name) + '</strong> <span class="muted">(' + t.records.length + ' rows)</span>' +
+                '</span>' +
+                '<span class="pill pill-exec">' + destBadge + '</span>' +
+              '</label>'
+            );
+          }).join('');
+
+          openModal('excelImportModal');
         } catch (err) {
-          stLbl.textContent = 'OCR Failed: ' + (err.message || err);
+          showError('Excel Import Error: ' + (err.message || err));
         }
       }
 
-      function reparseWaText() {
-        parseWhatsAppLeadText(document.getElementById('waRawText').value || '');
+      function toggleExcelTab(idx, checked) {
+        if (excelParsedCache[idx]) excelParsedCache[idx].checked = checked;
       }
 
-      function parseWhatsAppLeadText(text) {
-        var raw = String(text || '').trim();
-        if (!raw) return;
-        var detected = 0;
-
-        // 1. Date
-        var dtM = raw.match(/\b(\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4})\b/);
-        var dateVal = dtM ? parseDateStr(dtM[1]) : isoDate(new Date());
-        if (dtM) detected++;
-
-        // 2. Contact Number (Indian mobile numbers)
-        var phoneM = raw.match(/(?:\+91[\s-]?)?(?:0)?([6-9]\d{4}[\s-]?\d{5})\b/);
-        var phoneVal = phoneM ? phoneM[0].trim() : '';
-        if (phoneVal) detected++;
-
-        // 3. Contact Name
-        var nameVal = '';
-        var nameLbl = raw.match(/(?:Name|Contact|Attn|Person)\s*[:=-]\s*([A-Za-z .]{2,35})/i);
-        var mrM = raw.match(/\b(?:Mr\.?|Mrs\.?|Ms\.?|Shri)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)/);
-        if (nameLbl) nameVal = nameLbl[1].trim();
-        else if (mrM) nameVal = mrM[0].trim();
-        if (nameVal) detected++;
-
-        // 4. Amount in Lakhs (strip phone numbers & dimensions first)
-        var stripped = raw
-          .replace(/(?:\+91[\s-]?)?(?:0)?[6-9]\d{4}[\s-]?\d{5}/g, ' ')
-          .replace(/\d{2,4}\s*[xX×]\s*\d{2,4}(?:\s*(?:mm|ft|feet|px))?/gi, ' ')
-          .replace(/\bP\d(?:\.\d)?\b/gi, ' ');
-        var amtLakhs = 0;
-        var lM = stripped.match(/₹?\s*(\d+(?:\.\d{1,2})?)\s*(?:L|Lakhs?|Lacs?)\b/i);
-        var kM = stripped.match(/₹?\s*(\d+(?:\.\d{1,2})?)\s*k\b/i);
-        var inrM = stripped.match(/(?:₹|Rs\.?|INR|Budget|Amount|Value)\s*[:=-]?\s*(\d{1,3}(?:,\d{2,3})+|\d{5,7})/i);
-        if (lM) amtLakhs = parseFloat(lM[1]);
-        else if (kM) amtLakhs = +(parseFloat(kM[1]) / 100).toFixed(2);
-        else if (inrM) amtLakhs = +(parseIndianNum(inrM[1]) / 100000).toFixed(2);
-        if (amtLakhs > 0) detected++;
-
-        // 5. Sector inference
-        var sector = 'General';
-        var secRules = [
-          [/hospital|clinic|medical|pharma|dental/i, 'Hospital & Healthcare'],
-          [/school|college|academy|classes|university|institute/i, 'Education & Institute'],
-          [/jewel|mall|showroom|collection|store|mart|shop|retail/i, 'Retail & Showroom'],
-          [/hotel|resort|restaurant|cafe|banquet/i, 'Hotel & Hospitality'],
-          [/builder|infra|propert|realty|tower|estate/i, 'Real Estate & Builder'],
-          [/factory|plant|mfg|industr|steel|auto|engineering/i, 'Manufacturing & Industrial'],
-          [/temple|mandir|trust|church|mosque/i, 'Temple & Religious'],
-          [/govt|municipal|corporation|smart city|collector/i, 'Government & Municipal'],
-          [/hoarding|billboard|outdoor|media|advt/i, 'Outdoor Advertising / DOOH']
-        ];
-        for (var i = 0; i < secRules.length; i++) {
-          if (secRules[i][0].test(raw)) { sector = secRules[i][1]; detected++; break; }
-        }
-
-        // 6. Assigned Executive (check label or existing executives)
-        var execVal = '';
-        var exM = raw.match(/(?:Assigned\s*to|Forward(?:ed)?\s*to|Exec(?:utive)?)\s*[:=-]\s*([A-Za-z ]{2,25})/i);
-        if (exM) {
-          execVal = exM[1].trim();
-        } else {
-          var known = state.leadsPool.map(function (l) { return l.assignedTo; }).filter(Boolean);
-          for (var k = 0; k < known.length; k++) {
-            if (raw.toLowerCase().indexOf(known[k].toLowerCase()) >= 0) { execVal = known[k]; break; }
-          }
-        }
-        if (execVal) detected++;
-
-        // 7. Company / Lead Title
-        var compLbl = raw.match(/(?:Company|Client|Firm|Business)\s*[:=-]\s*([^\n]+)/i);
-        var compVal = compLbl ? compLbl[1].trim() : '';
-        if (!compVal) {
-          var lines = raw.split(/\r?\n/).map(function (l) {
-            return l.replace(/\b\d{1,2}:\d{2}\s*(?:am|pm)?\b/gi, '').replace(/Forwarded/gi, '').trim();
-          }).filter(function (l) { return l.length >= 4; });
-          compVal = lines[0] ? lines[0].slice(0, 65) : 'WhatsApp Lead';
-        }
-        if (compVal) detected++;
-
-        document.getElementById('waDate').value = dateVal;
-        document.getElementById('waCompany').value = compVal;
-        document.getElementById('waContactName').value = nameVal;
-        document.getElementById('waContactNumber').value = phoneVal;
-        document.getElementById('waSector').value = sector;
-        if (execVal) document.getElementById('waExec').value = execVal;
-        document.getElementById('waAmount').value = amtLakhs ? amtLakhs : '';
-
-        var badge = document.getElementById('waDetectBadge');
-        badge.textContent = '✓ Auto-detected ' + detected + ' of 7 fields — review & save below';
-        badge.classList.remove('hidden');
-      }
-
-      function saveWaLead(e) {
+      function confirmExcelImport(e) {
         e.preventDefault();
         if (IS_VIEWER) return;
-        var comp = document.getElementById('waCompany').value.trim();
-        if (!comp) return;
-        var rawNotes = (document.getElementById('waRawText').value || '').replace(/\s+/g, ' ').trim().slice(0, 120);
-        state.leadsPool.unshift({
-          id: uid(),
-          date: document.getElementById('waDate').value || isoDate(new Date()),
-          company: comp,
-          contactName: document.getElementById('waContactName').value.trim(),
-          contactNumber: document.getElementById('waContactNumber').value.trim(),
-          sector: document.getElementById('waSector').value.trim() || 'General',
-          assignedTo: document.getElementById('waExec').value.trim() || 'Unassigned',
-          amount: parseFloat(document.getElementById('waAmount').value) || 0,
-          notes: rawNotes
+        var addedPartners = 0, addedOpps = 0, addedMeetings = 0;
+
+        var existingPartners = {};
+        partnerState.partners.forEach(function (p) { existingPartners[p.company.toLowerCase()] = true; });
+        var existingOpps = {};
+        state.opportunities.forEach(function (o) { existingOpps[(o.company + '|' + o.title).toLowerCase()] = true; });
+        var existingMeetings = {};
+        partnerState.partnerMeetings.forEach(function (m) { existingMeetings[(m.company + '|' + m.person).toLowerCase()] = true; });
+
+        excelParsedCache.forEach(function (tab) {
+          if (!tab.checked) return;
+          if (tab.target === 'opportunities') {
+            tab.records.forEach(function (o) {
+              var k = (o.company + '|' + o.title).toLowerCase();
+              if (existingOpps[k]) return;
+              existingOpps[k] = true;
+              ensureCompanyExists(o.company);
+              state.opportunities.unshift({ id: uid(), company: o.company, title: o.title, value: o.value, stage: o.stage, date: o.date, quoteNo: '' });
+              addedOpps++;
+            });
+          } else if (tab.target === 'meetings') {
+            tab.records.forEach(function (m) {
+              var k = (m.company + '|' + m.person).toLowerCase();
+              if (existingMeetings[k]) return;
+              existingMeetings[k] = true;
+              partnerState.partnerMeetings.unshift({ id: uid(), type: m.type, date: m.date, person: m.person, company: m.company, notes: m.notes });
+              addedMeetings++;
+            });
+          } else {
+            tab.records.forEach(function (p) {
+              var k = p.company.toLowerCase();
+              if (existingPartners[k]) return;
+              existingPartners[k] = true;
+              partnerState.partners.push(Object.assign({ id: uid() }, p));
+              addedPartners++;
+            });
+          }
         });
-        closeModal('waImportModal');
-        saveToSupabase(false);
-        toast('Lead imported to Leads Pool');
+
+        closeModal('excelImportModal');
+        if (addedOpps > 0) saveToSupabase(false);
+        if (addedPartners > 0 || addedMeetings > 0) savePartnersToSupabase();
+        toast('Imported ' + addedPartners + ' partners, ' + addedOpps + ' MQL deals, ' + addedMeetings + ' meetings');
       }
 
-      // Global Ctrl+V Paste Shortcut on Leads Pool Tab (Admin Only)
-      document.addEventListener('paste', function (e) {
-        if (IS_VIEWER) return;
-        if (!document.getElementById('pinOverlay').classList.contains('hidden')) return;
-        var waOpen = !document.getElementById('waImportModal').classList.contains('hidden');
-        if (activeTab !== 'leadspool' && !waOpen) return;
-
-        var items = e.clipboardData && e.clipboardData.items;
-        if (!items) return;
-        for (var i = 0; i < items.length; i++) {
-          if (items[i].type && items[i].type.indexOf('image') === 0) {
-            e.preventDefault();
-            var blob = items[i].getAsFile();
-            if (blob) {
-              if (!waOpen) openWaImportModal();
-              runWaOcr(blob);
-            }
-            return;
-          }
-        }
-      });
-
       // =========================================================================
-      // 11. EXPOSE HANDLERS & BOOT
+      // 12. EXPOSE HANDLERS & BOOT
       // =========================================================================
       Object.assign(window, {
-        verifyPin: verifyPin,
-        lockDashboard: lockDashboard,
-        exitViewerMode: exitViewerMode,
-        shareViewerLink: shareViewerLink,
-        updateAdminPin: updateAdminPin,
-        updateViewerPin: updateViewerPin,
-        switchTab: switchTab,
-        toggleSidebar: toggleSidebar,
-        toggleProfileMenu: toggleProfileMenu,
-        openModal: openModal,
-        closeModal: closeModal,
-        handleDateRangeChange: handleDateRangeChange,
-        applyCustomDateRange: applyCustomDateRange,
-        dismissErrorBanner: dismissErrorBanner,
-        loadFromSupabase: loadFromSupabase,
-        jumpStage: jumpStage,
-        openOppModal: openOppModal,
-        openEditOppModal: openEditOppModal,
-        saveOpportunity: saveOpportunity,
-        updateOppStage: updateOppStage,
-        deleteOpp: deleteOpp,
-        openCompanyModal: openCompanyModal,
-        saveCompany: saveCompany,
-        deleteCompany: deleteCompany,
-        openFollowupModal: openFollowupModal,
-        saveFollowup: saveFollowup,
-        toggleFuDone: toggleFuDone,
-        deleteFu: deleteFu,
-        openLeadModal: openLeadModal,
-        openEditLeadModal: openEditLeadModal,
-        saveLead: saveLead,
-        deleteLead: deleteLead,
-        exportJsonBackup: exportJsonBackup,
-        confirmClearAll: confirmClearAll,
-        triggerPdfUpload: triggerPdfUpload,
-        handlePdfFile: handlePdfFile,
-        togglePdfItem: togglePdfItem,
-        recalcQuoteImport: recalcQuoteImport,
-        confirmQuoteImport: confirmQuoteImport,
-        openWaImportModal: openWaImportModal,
-        handleWaDrag: handleWaDrag,
-        handleWaDrop: handleWaDrop,
+// ... existing code ... -->
         handleWaFile: handleWaFile,
         reparseWaText: reparseWaText,
-        saveWaLead: saveWaLead
+        saveWaLead: saveWaLead,
+        switchPartnerSubTab: switchPartnerSubTab,
+        changePartnerPage: changePartnerPage,
+        updatePartnerStatus: updatePartnerStatus,
+        openPartnerModal: openPartnerModal,
+        openEditPartnerModal: openEditPartnerModal,
+        savePartner: savePartner,
+        deletePartner: deletePartner,
+        promotePartnerToDeal: promotePartnerToDeal,
+        promotePartnerToLeadPool: promotePartnerToLeadPool,
+        openMeetingModal: openMeetingModal,
+        openEditMeetingModal: openEditMeetingModal,
+        savePartnerMeeting: savePartnerMeeting,
+        deletePartnerMeeting: deletePartnerMeeting,
+        triggerExcelUpload: triggerExcelUpload,
+        handleExcelFile: handleExcelFile,
+        toggleExcelTab: toggleExcelTab,
+        confirmExcelImport: confirmExcelImport
       });
 
       // Boot sequence
       try {
         var cached = loadLocal();
         if (cached) state = cached;
+        var cachedP = loadPartnersLocal();
+        if (cachedP) partnerState = cachedP;
         initAuth();
         renderAll();
         loadFromSupabase(false);
+        if (!IS_VIEWER) loadPartnersFromSupabase();
       } catch (bootErr) {
         showError('Startup Error: ' + (bootErr.message || bootErr));
       }
